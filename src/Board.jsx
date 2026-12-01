@@ -555,6 +555,9 @@ export default function Board({
           "--anim-ms": animMs + "ms",
         }}
         onContextMenu={(e) => e.preventDefault()}
+        // a press inside a page selection that spans the board would start a
+        // native drag of it and cancel the piece drag (pointercancel)
+        onDragStart={(e) => e.preventDefault()}
       >
         {ranks.map((r, row) =>
           files.map((f, col) => {

@@ -221,6 +221,11 @@ textarea.input {
   border-radius: 6px;
   overflow: hidden;
   touch-action: manipulation;
+  /* A mouse drag over the coordinate labels must not select them: a press
+     inside a selection starts a native drag of it (the whole board) and the
+     piece drag is cancelled. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .sq {
   position: relative;
