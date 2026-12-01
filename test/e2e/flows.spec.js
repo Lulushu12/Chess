@@ -950,6 +950,39 @@ test.describe("current behaviour", () => {
     expect((await readStore(page)).current.mode).toBe("pass");
   });
 
+  test("the clock opens from Home, starts, and each tap hands the time to the other side", async ({ page }) => {
+    await seed(page, null);
+    await open(page);
+    await button(page, /^Clock/).click();
+    await expect(page.locator(".tb-title")).toHaveText("Clock");
+    await page.getByRole("button", { name: "1+0", exact: true }).click();
+    await button(page, "Start 1+0").click();
+
+    const top = page.getByRole("button", { name: /^Top clock/ });
+    const bottom = page.getByRole("button", { name: /^Bottom clock/ });
+    await expect(top).toHaveAttribute("aria-label", "Top clock, 1:00");
+    await expect(bottom).toHaveAttribute("aria-label", "Bottom clock, 1:00");
+
+    // the bottom player taps first, which starts the top player's time
+    await bottom.click();
+    await expect(top).toHaveClass(/\bactive\b/);
+    await expect(top).toHaveAttribute("aria-label", /^Top clock, 0:5\d$/);
+    await expect(bottom).toHaveAttribute("aria-label", "Bottom clock, 1:00");
+
+    // the top player taps: their time stops and the bottom's runs
+    await top.click();
+    await expect(bottom).toHaveClass(/\bactive\b/);
+    await expect(bottom).toHaveAttribute("aria-label", /^Bottom clock, 0:5\d$/);
+    const s = await readStore(page);
+    expect(s.clock.moves).toEqual([1, 0]);
+    expect(s.clock.activeSide).toBe(1);
+    expect(s.clockPrefs.last).toEqual({ minutes: 1, bonus: "none", bonusSec: 0 });
+
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(bottom).toHaveClass(/\bwaiting\b/);
+    await expect(bottom).toContainText("Paused");
+  });
+
   test("the opening explorer walks a line and hands it to the drill", async ({ page }) => {
     await seed(page, null);
     await open(page);

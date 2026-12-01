@@ -18,6 +18,7 @@ import Archive from "./Archive.jsx";
 import BlunderTrainer from "./Puzzles.jsx";
 import { PuzzleHome, TierTrainer, RushTrainer, DueReview } from "./PuzzleSets.jsx";
 import DailyPuzzle from "./Daily.jsx";
+import Clock from "./Clock.jsx";
 
 const Openings = lazy(() => import("./Openings.jsx"));
 const PositionEditor = lazy(() => import("./PositionEditor.jsx"));
@@ -146,6 +147,8 @@ function Screen({ view, props }) {
       return <PlayBot {...props} />;
     case "passplay":
       return <PassPlay {...props} />;
+    case "clock":
+      return <Clock {...props} />;
     case "analysis":
       // a fresh board for each saved analysis or handed-over position
       return <Analysis key={view.analysisId || view.fen || "free"} {...props} />;
