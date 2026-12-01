@@ -12,7 +12,7 @@ How to read it:
 
 - **Bold text** is exactly what the app shows on screen: a button, a heading, a label.
 - **Watch out** lists cover behaviour that is easy to miss or likely to surprise you. Some of these are probably bugs; the last chapter collects those.
-- **Code** lines name the source files under `apps/chess/src/` that implement the feature. Start there when something misbehaves.
+- **Code** lines name the source files under `src/` that implement the feature. Start there when something misbehaves.
 - The app runs in two places: in a browser as an installable web app (the **web** version, at `/Chess/` on GitHub Pages), and as an **Android** app (the APK). They are the same app; where they differ, the guide says so.
 
 Everything runs on the device. There are no accounts and no server. Stockfish 16 NNUE plays and analyses locally, and your data lives in the app's own storage until you back it up (chapter 15).
@@ -860,11 +860,11 @@ Errors you might see:
 - A restore goes through the same rules as normal use: damaged games are skipped, the 50-game limit applies, and old reviews are re-graded.
 - **Last backup** only updates when you actually save, copy, share or download. Opening the export card doesn't count.
 
-**Code:** `packages/shared/src/BackupPanel.jsx`, `packages/shared/src/backup.js`, `backupFile.js`, `Settings.jsx` (`onRestore`).
+**Code:** `BackupPanel.jsx` and `backup.js` in [LA-Shared](https://github.com/Lulushu12/LA-Shared) (`src/`), `backupFile.js`, `Settings.jsx` (`onRestore`).
 
 #### To come
 
-- Backup to your box (Android only, not yet running: the receiver in `ops/la-backup/` hasn't been set up on the box)
+- Backup to your box (Android only, not yet running: the receiver, `ops/la-backup/` in the life-architecture repo, hasn't been set up on the box)
 - Getting a backup back from the box
 
 # Known issues found while writing
