@@ -156,8 +156,8 @@ a button, a heading, a label.</li>
 miss or likely to surprise you. Some of these are probably bugs; the
 last chapter collects those.</li>
 <li><strong>Code</strong> lines name the source files under
-<code>apps/chess/src/</code> that implement the feature. Start there
-when something misbehaves.</li>
+<code>src/</code> that implement the feature. Start there when something
+misbehaves.</li>
 <li>The app runs in two places: in a browser as an installable web app
 (the <strong>web</strong> version, at <code>/Chess/</code> on GitHub
 Pages), and as an <strong>Android</strong> app (the APK). They are the
@@ -1528,14 +1528,16 @@ re-graded.</li>
 <li><strong>Last backup</strong> only updates when you actually save,
 copy, share or download. Opening the export card doesn’t count.</li>
 </ul>
-<p><strong>Code:</strong>
-<code>packages/shared/src/BackupPanel.jsx</code>,
-<code>packages/shared/src/backup.js</code>, <code>backupFile.js</code>,
+<p><strong>Code:</strong> <code>BackupPanel.jsx</code> and
+<code>backup.js</code> in <a
+href="https://github.com/Lulushu12/LA-Shared">LA-Shared</a>
+(<code>src/</code>), <code>backupFile.js</code>,
 <code>Settings.jsx</code> (<code>onRestore</code>).</p>
 <h4 id="to-come-14">To come</h4>
 <ul>
-<li>Backup to your box (Android only, not yet running: the receiver in
-<code>ops/la-backup/</code> hasn’t been set up on the box)</li>
+<li>Backup to your box (Android only, not yet running: the receiver,
+<code>ops/la-backup/</code> in the life-architecture repo, hasn’t been
+set up on the box)</li>
 <li>Getting a backup back from the box</li>
 </ul>
 <h1 id="known-issues-found-while-writing">Known issues found while
