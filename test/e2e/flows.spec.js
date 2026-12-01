@@ -975,3 +975,43 @@ test.describe("current behaviour", () => {
     await context.setOffline(false);
   });
 });
+
+test.describe("desktop mouse", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+
+  test("a mouse sweep over the board doesn't select it, and a piece drag still moves", async ({ page }) => {
+    await seed(page, null);
+    await open(page);
+    await button(page, /Analysis/).click();
+    const centre = async (sel) => {
+      const b = await page.locator(sel).boundingBox();
+      return [b.x + b.width / 2, b.y + b.height / 2, b];
+    };
+    const drag = async (from, to, steps = 15) => {
+      await page.mouse.move(from[0], from[1]);
+      await page.mouse.down();
+      await page.mouse.move(to[0], to[1], { steps });
+      await page.mouse.up();
+    };
+    const dragstarts = () => page.evaluate(() => window.__dragstarts);
+    await page.evaluate(() => {
+      window.__dragstarts = 0;
+      document.addEventListener("dragstart", (e) => e.defaultPrevented || window.__dragstarts++);
+    });
+
+    // sweep across the rank and file labels: nothing gets selected
+    const [, , a1] = await centre('[data-sq="a1"]');
+    await drag(await centre('[data-sq="h4"]'), [a1.x + 3, a1.y + a1.height - 3]);
+    expect(await page.evaluate(() => getSelection().toString())).toBe("");
+    await drag(await centre('[data-sq="e2"]'), await centre('[data-sq="e4"]'));
+    await expect(page.locator(".movelist .mlmove")).toHaveText(["e4"]);
+
+    // a page selection that spans the board can't be dragged off with a piece
+    const [tx, ty] = await centre(".topbar");
+    const [, , wrap] = await centre(".boardwrap");
+    await drag([tx - 100, ty], [wrap.x + wrap.width + 40, wrap.y + wrap.height + 60], 25);
+    await drag(await centre('[data-sq="e7"]'), await centre('[data-sq="e5"]'));
+    await expect(page.locator(".movelist .mlmove")).toHaveText(["e4", "e5"]);
+    expect(await dragstarts()).toBe(0);
+  });
+});
