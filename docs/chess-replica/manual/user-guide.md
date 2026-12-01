@@ -50,7 +50,9 @@ Which card you see depends on your state. The app picks the first that applies:
 
 ### Everything else
 
-In order: **Puzzles · rating N**, **Pass & play**, **Lessons**, **Openings**, **Analysis**, **Game archive**, **Stats**, **Import games**, **Pro games**, **Custom position**, **Engine match**, **Settings & themes**.
+In order: **Puzzles · rating N**, **Pass & play**, **Clock** (chapter 16), **Lessons**, **Openings**, **Analysis**, **Game archive**, **Stats**, **Import games**, **Pro games**, **Custom position**, **Engine match**, **Settings & themes**.
+
+While a chess clock is in progress, the **Clock** row shows its time control and whether it's running or paused, for example **Clock · 5+3 paused**.
 
 The footer reads "Everything runs on this phone, Stockfish 16 NNUE included." The web version adds that the first visit downloads the 39 MB engine net once, and after that it works fully offline.
 
@@ -839,7 +841,7 @@ For a backup over about 100,000 characters, the card warns that the clipboard ca
 
 ### What's in a backup
 
-Everything: settings, your record against each bot, the game in progress, all archived games and reviews, saved analyses, your mistake puzzles, puzzle progress and rating, lesson and drill progress, the blunder-check log, the daily puzzle log, and the custom position.
+Everything: settings, your record against each bot, the game in progress, all archived games and reviews, saved analyses, your mistake puzzles, puzzle progress and rating, lesson and drill progress, the blunder-check log, the daily puzzle log, the custom position, and the chess clock with its settings and favourites (chapter 16).
 
 Left out on purpose: your AI key, your box address and token. Also not included: fonts you added, and the "last backup" date.
 
@@ -866,6 +868,76 @@ Errors you might see:
 
 - Backup to your box (Android only, not yet running: the receiver, `ops/la-backup/` in the life-architecture repo, hasn't been set up on the box)
 - Getting a backup back from the box
+
+# 16. Clock
+
+A chess clock for a game on a real board: two big buttons that fill the screen, one per player. It used to be part of the Games app and moved here when Games became Puzzles.
+
+Reach it from Home → **Clock**. With no clock set up it opens the setup screen; otherwise it opens the clock as you left it.
+
+## Setting up and running a clock (sample)
+
+### Choosing a time control
+
+The setup screen is titled **Clock**, **Choose a time control**.
+
+- **Favourites** appear once you've saved one, each with a star. **Edit** turns them into remove buttons; removing one offers **Undo**. **Done** stops editing.
+- **Presets:** **1+0**, **3+0**, **3+2**, **5+0**, **5+3**, **10+0**, **15+10**, **30+0**, and **Custom**.
+- **Custom** opens a card with **Minutes per side** (1 to 180), **Bonus** and, unless the bonus is **None**, **Seconds** (1 to 120).
+
+| Bonus | Shown as | What it does |
+|---|---|---|
+| **None** | 5+0 | No time added. |
+| **Increment** | 5+3 | The seconds are added after every move. |
+| **Bronstein** | 5 B3 | After each move you get back the time you used, up to the seconds set. Your time never goes up. |
+| **Delay** | 5 d3 | Each turn, your time only starts counting down once the seconds have passed. The face shows **Delay N.N** meanwhile. |
+
+Below the presets, **Save 5+3 as favourite** adds the selected control to Favourites; for one that's already there it reads **5+3 is a favourite**.
+
+**Sound and display** holds the clock's own settings, saved as soon as you change them:
+
+| Setting | Choices | Default |
+|---|---|---|
+| **Sounds** (tap clicks, low-time beeps, flag alarm) | on / off | on |
+| **Vibration** | on / off | on |
+| **Show tenths of a second below** | **Never**, **10s**, **20s**, **30s**, **60s** | 20s |
+
+**Start 5+3** (named after the selected control) sets up the clock. The app remembers the last control you started, and your last custom one, and selects them next time. The first time, **5+0** is selected.
+
+### Running the clock
+
+- **Layout.** Held upright, one button is at the top and one at the bottom, with the top one's numbers upside down for the player across the table. On a phone or tablet lying on its side, the buttons sit side by side and each face turns towards its player. In a desktop browser window they sit side by side, upright.
+- **Starting.** Nothing runs until the first tap. Tapping your button starts your opponent's time, so the player with Black taps first to start White's clock. Before that, each face reads **Tap to start top clock** or **Tap to start bottom clock**.
+- **Moving.** After that only the player whose time is running can tap. A tap ends your move: your time stops, any bonus is added, and the other side's time starts. The running side is filled with the app colour. Each face counts **Moves N**. With a keyboard, Space presses the running side's button.
+- **Low time.** Under 20 seconds the time turns amber, and the running side's time pulses. Under the **Show tenths** threshold it shows tenths of a second. Under 10 seconds the clock beeps once a second, if **Sounds** is on.
+- **Flag.** At zero that side turns red and reads **Flag fell**; the other reads **Wins on time**. An alarm sounds and the phone gives a long vibration.
+
+The strip between the two buttons shows the time control and has these buttons. The player at the top gets their own copy of **Pause**, turned to face them, with the move number (**#N**); it's hidden when the buttons sit side by side.
+
+| Button | What it does |
+|---|---|
+| **Home** (house) | Back to Home. |
+| **Reset** (circular arrow) | Puts both sides back to full time. Asks **Reset the clock?** first if the clock is in progress. |
+| **Pause** / **Resume** | Stops and restarts the running side. A paused clock reads **Paused** on both faces. |
+| **Time control and settings** (sliders) | Opens the setup screen. Starting from there replaces the clock. |
+
+The screen stays awake while the clock runs.
+
+### Watch out
+
+- **Leaving pauses the clock first.** While it runs, **Home**, **Time control and settings** and the back button only pause it ("Clock paused. Tap again to leave." or "...Press back again to leave."). Tap again to go.
+- **Switching to another app doesn't pause it.** The clock runs on real time and keeps counting while the app is in the background or closed, like a real clock.
+- **Starting a new clock discards the one in progress.** The setup screen warns "Starting a new clock discards the one in progress." and **Start** asks **Start a new clock?** first.
+- The clock's **Sounds** and **Vibration** are its own. The **Sounds** and **Haptics** settings in Settings don't affect it, and these don't affect games.
+- No results are kept: there's no clock history or stats.
+- Web only: the first time you open Chess after the clock arrived, your clock settings from the Games app (favourites, last and custom controls, sounds, vibration and the tenths setting) are copied over once. A clock in progress in the Games app is not. The Games app's own data is left untouched. The Android app can't see the Games app's data, so there it starts fresh.
+
+**Code:** `Clock.jsx` (`ClockSetup`, `ClockFace`), `clock.js`, `storage.js` (`importGamesClock`).
+
+#### To come
+
+- Bronstein and delay worked through with examples
+- The clock and Pass & play (Pass & play has its own, simpler clock; chapter 3)
 
 # Known issues found while writing
 

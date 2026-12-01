@@ -125,6 +125,7 @@ match</a></li>
 <li><a href="#14-settings-and-appearance"
 id="toc-14-settings-and-appearance">14. Settings and appearance</a></li>
 <li><a href="#15-backups" id="toc-15-backups">15. Backups</a></li>
+<li><a href="#16-clock" id="toc-16-clock">16. Clock</a></li>
 <li><a href="#known-issues-found-while-writing"
 id="toc-known-issues-found-while-writing">Known issues found while
 writing</a></li>
@@ -253,11 +254,15 @@ opponent</strong></td>
 </table>
 <h3 id="everything-else">Everything else</h3>
 <p>In order: <strong>Puzzles · rating N</strong>, <strong>Pass &amp;
-play</strong>, <strong>Lessons</strong>, <strong>Openings</strong>,
+play</strong>, <strong>Clock</strong> (chapter 16),
+<strong>Lessons</strong>, <strong>Openings</strong>,
 <strong>Analysis</strong>, <strong>Game archive</strong>,
 <strong>Stats</strong>, <strong>Import games</strong>, <strong>Pro
 games</strong>, <strong>Custom position</strong>, <strong>Engine
 match</strong>, <strong>Settings &amp; themes</strong>.</p>
+<p>While a chess clock is in progress, the <strong>Clock</strong> row
+shows its time control and whether it’s running or paused, for example
+<strong>Clock · 5+3 paused</strong>.</p>
 <p>The footer reads “Everything runs on this phone, Stockfish 16 NNUE
 included.” The web version adds that the first visit downloads the 39 MB
 engine net once, and after that it works fully offline.</p>
@@ -1498,7 +1503,8 @@ instead.</p>
 <p>Everything: settings, your record against each bot, the game in
 progress, all archived games and reviews, saved analyses, your mistake
 puzzles, puzzle progress and rating, lesson and drill progress, the
-blunder-check log, the daily puzzle log, and the custom position.</p>
+blunder-check log, the daily puzzle log, the custom position, and the
+chess clock with its settings and favourites (chapter 16).</p>
 <p>Left out on purpose: your AI key, your box address and token. Also
 not included: fonts you added, and the “last backup” date.</p>
 <h3 id="restoring">Restoring</h3>
@@ -1539,6 +1545,208 @@ href="https://github.com/Lulushu12/LA-Shared">LA-Shared</a>
 <code>ops/la-backup/</code> in the life-architecture repo, hasn’t been
 set up on the box)</li>
 <li>Getting a backup back from the box</li>
+</ul>
+<h1 id="16-clock">16. Clock</h1>
+<p>A chess clock for a game on a real board: two big buttons that fill
+the screen, one per player. It used to be part of the Games app and
+moved here when Games became Puzzles.</p>
+<p>Reach it from Home → <strong>Clock</strong>. With no clock set up it
+opens the setup screen; otherwise it opens the clock as you left it.</p>
+<h2 id="setting-up-and-running-a-clock-sample">Setting up and running a
+clock (sample)</h2>
+<h3 id="choosing-a-time-control">Choosing a time control</h3>
+<p>The setup screen is titled <strong>Clock</strong>, <strong>Choose a
+time control</strong>.</p>
+<ul>
+<li><strong>Favourites</strong> appear once you’ve saved one, each with
+a star. <strong>Edit</strong> turns them into remove buttons; removing
+one offers <strong>Undo</strong>. <strong>Done</strong> stops
+editing.</li>
+<li><strong>Presets:</strong> <strong>1+0</strong>,
+<strong>3+0</strong>, <strong>3+2</strong>, <strong>5+0</strong>,
+<strong>5+3</strong>, <strong>10+0</strong>, <strong>15+10</strong>,
+<strong>30+0</strong>, and <strong>Custom</strong>.</li>
+<li><strong>Custom</strong> opens a card with <strong>Minutes per
+side</strong> (1 to 180), <strong>Bonus</strong> and, unless the bonus
+is <strong>None</strong>, <strong>Seconds</strong> (1 to 120).</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bonus</th>
+<th>Shown as</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>None</strong></td>
+<td>5+0</td>
+<td>No time added.</td>
+</tr>
+<tr class="even">
+<td><strong>Increment</strong></td>
+<td>5+3</td>
+<td>The seconds are added after every move.</td>
+</tr>
+<tr class="odd">
+<td><strong>Bronstein</strong></td>
+<td>5 B3</td>
+<td>After each move you get back the time you used, up to the seconds
+set. Your time never goes up.</td>
+</tr>
+<tr class="even">
+<td><strong>Delay</strong></td>
+<td>5 d3</td>
+<td>Each turn, your time only starts counting down once the seconds have
+passed. The face shows <strong>Delay N.N</strong> meanwhile.</td>
+</tr>
+</tbody>
+</table>
+<p>Below the presets, <strong>Save 5+3 as favourite</strong> adds the
+selected control to Favourites; for one that’s already there it reads
+<strong>5+3 is a favourite</strong>.</p>
+<p><strong>Sound and display</strong> holds the clock’s own settings,
+saved as soon as you change them:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Choices</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Sounds</strong> (tap clicks, low-time beeps, flag
+alarm)</td>
+<td>on / off</td>
+<td>on</td>
+</tr>
+<tr class="even">
+<td><strong>Vibration</strong></td>
+<td>on / off</td>
+<td>on</td>
+</tr>
+<tr class="odd">
+<td><strong>Show tenths of a second below</strong></td>
+<td><strong>Never</strong>, <strong>10s</strong>, <strong>20s</strong>,
+<strong>30s</strong>, <strong>60s</strong></td>
+<td>20s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Start 5+3</strong> (named after the selected control) sets up
+the clock. The app remembers the last control you started, and your last
+custom one, and selects them next time. The first time,
+<strong>5+0</strong> is selected.</p>
+<h3 id="running-the-clock">Running the clock</h3>
+<ul>
+<li><strong>Layout.</strong> Held upright, one button is at the top and
+one at the bottom, with the top one’s numbers upside down for the player
+across the table. On a phone or tablet lying on its side, the buttons
+sit side by side and each face turns towards its player. In a desktop
+browser window they sit side by side, upright.</li>
+<li><strong>Starting.</strong> Nothing runs until the first tap. Tapping
+your button starts your opponent’s time, so the player with Black taps
+first to start White’s clock. Before that, each face reads <strong>Tap
+to start top clock</strong> or <strong>Tap to start bottom
+clock</strong>.</li>
+<li><strong>Moving.</strong> After that only the player whose time is
+running can tap. A tap ends your move: your time stops, any bonus is
+added, and the other side’s time starts. The running side is filled with
+the app colour. Each face counts <strong>Moves N</strong>. With a
+keyboard, Space presses the running side’s button.</li>
+<li><strong>Low time.</strong> Under 20 seconds the time turns amber,
+and the running side’s time pulses. Under the <strong>Show
+tenths</strong> threshold it shows tenths of a second. Under 10 seconds
+the clock beeps once a second, if <strong>Sounds</strong> is on.</li>
+<li><strong>Flag.</strong> At zero that side turns red and reads
+<strong>Flag fell</strong>; the other reads <strong>Wins on
+time</strong>. An alarm sounds and the phone gives a long
+vibration.</li>
+</ul>
+<p>The strip between the two buttons shows the time control and has
+these buttons. The player at the top gets their own copy of
+<strong>Pause</strong>, turned to face them, with the move number
+(<strong>#N</strong>); it’s hidden when the buttons sit side by
+side.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Home</strong> (house)</td>
+<td>Back to Home.</td>
+</tr>
+<tr class="even">
+<td><strong>Reset</strong> (circular arrow)</td>
+<td>Puts both sides back to full time. Asks <strong>Reset the
+clock?</strong> first if the clock is in progress.</td>
+</tr>
+<tr class="odd">
+<td><strong>Pause</strong> / <strong>Resume</strong></td>
+<td>Stops and restarts the running side. A paused clock reads
+<strong>Paused</strong> on both faces.</td>
+</tr>
+<tr class="even">
+<td><strong>Time control and settings</strong> (sliders)</td>
+<td>Opens the setup screen. Starting from there replaces the clock.</td>
+</tr>
+</tbody>
+</table>
+<p>The screen stays awake while the clock runs.</p>
+<h3 id="watch-out-15">Watch out</h3>
+<ul>
+<li><strong>Leaving pauses the clock first.</strong> While it runs,
+<strong>Home</strong>, <strong>Time control and settings</strong> and
+the back button only pause it (“Clock paused. Tap again to leave.” or
+“…Press back again to leave.”). Tap again to go.</li>
+<li><strong>Switching to another app doesn’t pause it.</strong> The
+clock runs on real time and keeps counting while the app is in the
+background or closed, like a real clock.</li>
+<li><strong>Starting a new clock discards the one in progress.</strong>
+The setup screen warns “Starting a new clock discards the one in
+progress.” and <strong>Start</strong> asks <strong>Start a new
+clock?</strong> first.</li>
+<li>The clock’s <strong>Sounds</strong> and <strong>Vibration</strong>
+are its own. The <strong>Sounds</strong> and <strong>Haptics</strong>
+settings in Settings don’t affect it, and these don’t affect games.</li>
+<li>No results are kept: there’s no clock history or stats.</li>
+<li>Web only: the first time you open Chess after the clock arrived,
+your clock settings from the Games app (favourites, last and custom
+controls, sounds, vibration and the tenths setting) are copied over
+once. A clock in progress in the Games app is not. The Games app’s own
+data is left untouched. The Android app can’t see the Games app’s data,
+so there it starts fresh.</li>
+</ul>
+<p><strong>Code:</strong> <code>Clock.jsx</code>
+(<code>ClockSetup</code>, <code>ClockFace</code>),
+<code>clock.js</code>, <code>storage.js</code>
+(<code>importGamesClock</code>).</p>
+<h4 id="to-come-15">To come</h4>
+<ul>
+<li>Bronstein and delay worked through with examples</li>
+<li>The clock and Pass &amp; play (Pass &amp; play has its own, simpler
+clock; chapter 3)</li>
 </ul>
 <h1 id="known-issues-found-while-writing">Known issues found while
 writing</h1>

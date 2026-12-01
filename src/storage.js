@@ -1,4 +1,5 @@
 import { createStore, newId as sharedNewId } from "@shared/store.js";
+import { defaultClockPrefs, gamesClockPrefs, normalizeClockGame, normalizeClockPrefs, GAMES_STORE_KEY } from "./clock.js";
 
 export const STORAGE_KEY = "chess-v1";
 export const GAME_CAP = 50;
@@ -40,6 +41,8 @@ function freshStore() {
     daily: null, // today's daily puzzle: {date, key, id, r, hearts, result}
     dailyLog: {}, // date -> {id, result: "solved"|"failed", hearts}
     analyses: [], // saved analyses {id, date, name, startFen, sans}, apart from the game cap
+    clock: null, // the chess clock (Clock screen), see clock.js for shape
+    clockPrefs: defaultClockPrefs(), // clock time controls, favourites, sound, vibration, tenths
   };
 }
 
@@ -109,11 +112,44 @@ function normalize(s) {
     daily: isObj(s.daily) && typeof s.daily.date === "string" ? s.daily : null,
     dailyLog: isObj(s.dailyLog) ? s.dailyLog : {},
     analyses: (Array.isArray(s.analyses) ? s.analyses : []).filter((a) => isObj(a) && a.id != null && Array.isArray(a.sans)),
+    clock: normalizeClockGame(s.clock),
+    clockPrefs: normalizeClockPrefs(s.clockPrefs),
   };
   return capStore(out);
 }
 
-export const chessStore = createStore({ key: STORAGE_KEY, version: 1, defaults: freshStore, normalize });
+const baseStore = createStore({ key: STORAGE_KEY, version: 1, defaults: freshStore, normalize });
+
+function readKey(storage, key) {
+  try {
+    return storage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The one-time import of clock preferences from the Games app, whose clock
+ * moved here. On the web the two apps share an origin, so the Games store
+ * may sit next to ours. It applies only while our saved data has no
+ * clockPrefs yet: once the store is saved with them (straight after the first
+ * load), it never runs again. The Games store is only read, never changed;
+ * its clock in progress is left there. The APKs have separate storage, so on
+ * Android there is nothing to find.
+ */
+export function importGamesClock(store, storage) {
+  const own = readKey(storage, STORAGE_KEY);
+  // Saved stores are JSON.stringify output, where this exact text only
+  // appears as a key; inside a string value the quotes would be escaped.
+  if (own != null && own.includes('"clockPrefs":')) return store;
+  const prefs = gamesClockPrefs(readKey(storage, GAMES_STORE_KEY));
+  return prefs ? { ...store, clockPrefs: prefs } : store;
+}
+
+export const chessStore = {
+  ...baseStore,
+  load: () => importGamesClock(baseStore.load(), typeof localStorage === "undefined" ? null : localStorage),
+};
 
 export function validateBackup(d) {
   if (!isObj(d) || !isObj(d.settings) || !Array.isArray(d.games)) return false;

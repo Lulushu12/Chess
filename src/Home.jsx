@@ -11,8 +11,9 @@ import { dailyStreak, dailyStatus } from "./daily.js";
 import { todayKey } from "@shared/store.js";
 import {
   Archive, BookOpen, Bot, CalendarDays, ChartLine, ChevronRight, Download, GraduationCap, Handshake, Landmark, Microscope, Pencil,
-  Play, Puzzle, Repeat, Settings, Swords,
+  Play, Puzzle, Repeat, Settings, Swords, Timer,
 } from "lucide-react";
+import { inProgress } from "./clock.js";
 
 // Home (plan item 10): one hero card with a real position, four tiles for
 // what you do every day, then everything else as a list.
@@ -33,6 +34,9 @@ export default function Home({ store, setStore, nav }) {
       alive = false;
     };
   }, [store.lessonProgress]);
+
+  const clock = store.clock;
+  const clockLabel = inProgress(clock) ? `Clock · ${clock.presetLabel} ${clock.paused ? "paused" : "running"}` : "Clock";
 
   const recent = lastBotGame(store.games);
   const recentPersona = recent ? getPersona(recent.personaId) : null;
@@ -115,6 +119,7 @@ export default function Home({ store, setStore, nav }) {
         {[
           [Puzzle, `Puzzles · rating ${rating.r}`, () => nav("puzzles")],
           [Handshake, "Pass & play", () => nav("passplay", { setup: true })],
+          [Timer, clockLabel, () => nav("clock")],
           [GraduationCap, "Lessons", () => nav("lessons")],
           [BookOpen, "Openings", () => nav("openings")],
           [Microscope, "Analysis", () => nav("analysis")],
