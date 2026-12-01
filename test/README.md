@@ -4,7 +4,7 @@
 npm test               # unit tests (Vitest, a scripted fake engine, no browser)
 npm run test:e2e       # browser flows (Playwright) on the production build, real Stockfish
 npm run test:lessons   # lesson data checks
-python3 ../../tools/brand-sweep/check.py . --config brand.json   # from apps/chess
+python3 tools/brand-sweep/check.py . --config brand.json   # from the repo root
 ```
 
 - `test/unit/` pins down how the app behaves today (characterization tests). A change that alters behaviour must update the matching test on purpose.

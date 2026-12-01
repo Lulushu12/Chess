@@ -52,7 +52,7 @@ function pickBotMove(fen, lines) {
 
 // ---- serve dist and boot the app's own engine build in Chromium ----
 const dir = new URL('../dist', import.meta.url).pathname
-const BASE = '/life-architecture/chess/'
+const BASE = '/Chess/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.nnue': 'application/octet-stream' }
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0])

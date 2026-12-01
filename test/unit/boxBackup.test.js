@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readdirSync, readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -57,10 +57,17 @@ describe("box backup, the app side (plan item 14)", () => {
   });
 });
 
-// A real round trip against ops/la-backup/server.py.
-describe("box backup against the real receiver", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const serverPy = join(here, "../../../../ops/la-backup/server.py");
+// A real round trip against the receiver, ops/la-backup/server.py, which lives
+// in the life-architecture repo. CI checks it out and points LA_BACKUP_SERVER
+// at it; locally a life-architecture clone next to this one is found on its
+// own. Without either the round trip is skipped locally, never in CI.
+const here = dirname(fileURLToPath(import.meta.url));
+const serverPy = process.env.LA_BACKUP_SERVER || join(here, "../../../life-architecture/ops/la-backup/server.py");
+if (process.env.CI && !existsSync(serverPy)) {
+  throw new Error(`CI must provide the backup receiver: ${serverPy} not found (set LA_BACKUP_SERVER)`);
+}
+
+describe.skipIf(!existsSync(serverPy))("box backup against the real receiver", () => {
   const dataDir = mkdtempSync(join(tmpdir(), "la-backup-"));
   const tokenFile = join(dataDir, "token");
   const token = "k".repeat(32);

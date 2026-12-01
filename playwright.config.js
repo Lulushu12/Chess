@@ -14,13 +14,13 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     ...devices["Pixel 5"],
-    baseURL: `http://localhost:${PORT}/life-architecture/chess/`,
+    baseURL: `http://localhost:${PORT}/Chess/`,
     trace: "retain-on-failure",
   },
   projects: [{ name: "phone", use: { browserName: "chromium" } }],
   webServer: {
     command: `npx vite build && npx vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/life-architecture/chess/`,
+    url: `http://localhost:${PORT}/Chess/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

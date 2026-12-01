@@ -4,7 +4,7 @@ import path from 'node:path'
 import { sharedSw } from '@lulushu12/la-shared/vite/swPlugin.js'
 
 // Two build targets share this config:
-//   `vite build`                 → GitHub Pages, served from /life-architecture/chess/
+//   `vite build`                 → GitHub Pages, served from /Chess/
 //   `vite build --mode android`  → Capacitor, served from the WebView root
 // The Android WebView serves the bundled assets from the origin root, so the
 // Pages sub-path would 404 there; relative URLs work in both places.
@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     __BUILD_ID__: JSON.stringify((process.env.GITHUB_SHA || "").slice(0, 7) || "local"),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
-  base: mode === 'android' ? './' : '/life-architecture/chess/',
+  base: mode === 'android' ? './' : '/Chess/',
   resolve: {
     alias: { '@shared': path.resolve(__dirname, 'node_modules/@lulushu12/la-shared/src') },
     dedupe: ['react', 'react-dom', '@capacitor/core', '@capacitor/app', '@capacitor/local-notifications'],

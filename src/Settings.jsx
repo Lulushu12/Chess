@@ -16,7 +16,7 @@ const ARROW_LABELS = {
   threat: "Opponent threats",
 };
 
-const RELEASE_URL = "https://github.com/Lulushu12/life-architecture/releases/tag/chess-latest";
+const RELEASE_URL = "https://github.com/Lulushu12/Chess/releases/tag/chess-latest";
 
 const COORD_FONTS = [
   [null, "Default"],

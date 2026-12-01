@@ -41,4 +41,4 @@ pip install zstandard
 
 Lesson content must pass `node validate-lessons.mjs --engine` before it ships;
 that run needs `PLAYWRIGHT_MODULE` pointed at an installed playwright and the
-built app served at `http://localhost:4187/life-architecture/chess/`.
+built app served at `http://localhost:4187/Chess/`.

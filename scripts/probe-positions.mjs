@@ -23,7 +23,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 
 const jobs = JSON.parse(await readFile(process.argv[2], 'utf8'))
 const dir = new URL('../dist', import.meta.url).pathname
-const BASE = '/life-architecture/chess/'
+const BASE = '/Chess/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.nnue': 'application/octet-stream' }
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0])

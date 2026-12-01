@@ -1,38 +1,38 @@
 {
-  "id": "/life-architecture/chess/",
+  "id": "/Chess/",
   "name": "Chess",
   "short_name": "Chess",
   "description": "Local chess: play Stockfish bots, game review, analysis. Fully offline.",
-  "start_url": "/life-architecture/chess/",
-  "scope": "/life-architecture/chess/",
+  "start_url": "/Chess/",
+  "scope": "/Chess/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#161512",
   "theme_color": "#161512",
   "icons": [
-    { "src": "/life-architecture/chess/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/life-architecture/chess/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/life-architecture/chess/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/life-architecture/chess/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/Chess/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Chess/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/Chess/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Chess/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     {
       "name": "Play a bot",
       "short_name": "Play",
-      "url": "/life-architecture/chess/?action=play",
-      "icons": [{ "src": "/life-architecture/chess/icon-192.png", "sizes": "192x192" }]
+      "url": "/Chess/?action=play",
+      "icons": [{ "src": "/Chess/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Puzzles",
       "short_name": "Puzzles",
-      "url": "/life-architecture/chess/?action=puzzles",
-      "icons": [{ "src": "/life-architecture/chess/icon-192.png", "sizes": "192x192" }]
+      "url": "/Chess/?action=puzzles",
+      "icons": [{ "src": "/Chess/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Analysis board",
       "short_name": "Analysis",
-      "url": "/life-architecture/chess/?action=analysis",
-      "icons": [{ "src": "/life-architecture/chess/icon-192.png", "sizes": "192x192" }]
+      "url": "/Chess/?action=analysis",
+      "icons": [{ "src": "/Chess/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

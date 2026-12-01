@@ -146,11 +146,11 @@ if (useEngine && quizPositions.length && errors.length === 0) {
     executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   });
   const page = await browser.newPage();
-  await page.goto(process.env.ENGINE_BASE || "http://localhost:4187/life-architecture/chess/", {
+  await page.goto(process.env.ENGINE_BASE || "http://localhost:4187/Chess/", {
     waitUntil: "networkidle",
   });
   await page.evaluate(async () => {
-    window.__e = new Worker("/life-architecture/chess/engine/stockfish-nnue-16-single.js");
+    window.__e = new Worker("/Chess/engine/stockfish-nnue-16-single.js");
     window.__lines = [];
     window.__e.onmessage = (ev) => window.__lines.push(String(ev.data));
     const send = (c) => window.__e.postMessage(c);

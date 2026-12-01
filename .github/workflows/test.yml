@@ -1,0 +1,67 @@
+name: Test
+
+# Unit tests, lesson validation, the brand sweep and the browser flows.
+# Runs on its own for branches and pull requests, and is called by
+# deploy.yml and android.yml so nothing ships from main while it is red.
+on:
+  push:
+    branches-ignore: [main, gh-pages]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      # The box backup test round-trips through the real receiver, which lives
+      # in life-architecture (ops/la-backup); fetch just that folder.
+      - name: Check out the backup receiver
+        uses: actions/checkout@v4
+        with:
+          repository: Lulushu12/life-architecture
+          path: la
+          sparse-checkout: ops/la-backup
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+        env:
+          CI: "1"
+          LA_BACKUP_SERVER: ${{ github.workspace }}/la/ops/la-backup/server.py
+      - name: Lesson data
+        run: npm run test:lessons
+      - name: Brand sweep
+        run: python3 tools/brand-sweep/check.py . --config brand.json
+
+  e2e:
+    runs-on: ubuntu-24.04  # Playwright 1.56 has no chromium for ubuntu 26.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser flows (production build, real Stockfish)
+        run: npx playwright test
+        env:
+          CI: "1"
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

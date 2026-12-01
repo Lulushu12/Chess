@@ -13,7 +13,10 @@
   "skip": [
     "test-results/",
     "playwright-report/",
-    "android/"
+    "android/",
+    "docs/",
+    "tools/",
+    "la/"
   ],
   "allow": [
     {

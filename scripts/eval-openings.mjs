@@ -5,12 +5,12 @@ import { createServer } from 'node:http'
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { chromium } from 'playwright'
-import { Chess } from '/home/user/life-architecture/apps/chess/node_modules/chess.js/dist/esm/chess.js'
+import { Chess } from '/home/user/chess/node_modules/chess.js/dist/esm/chess.js'
 
 const DEPTH = 12
 const OUT = '/tmp/claude-0/-home-user-life-architecture/fd832efc-bfdb-5ecd-959d-86c9ec6191d6/scratchpad/opening_evals.json'
-const dir = '/home/user/life-architecture/apps/chess/dist'
-const BASE = '/life-architecture/chess/'
+const dir = '/home/user/chess/dist'
+const BASE = '/Chess/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.nnue': 'application/octet-stream' }
 
 const server = createServer(async (req, res) => {
@@ -26,14 +26,14 @@ const server = createServer(async (req, res) => {
 })
 await new Promise((r) => server.listen(4190, r))
 
-const { OPENINGS } = await import('/home/user/life-architecture/apps/chess/src/openings.js')
+const { OPENINGS } = await import('/home/user/chess/src/openings.js')
 console.log('openings to evaluate:', OPENINGS.length)
 
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' })
 const page = await browser.newPage()
 await page.goto(`http://localhost:4190${BASE}`, { waitUntil: 'networkidle' })
 await page.evaluate(async () => {
-  window.__e = new Worker('/life-architecture/chess/engine/stockfish-nnue-16-single.js')
+  window.__e = new Worker('/Chess/engine/stockfish-nnue-16-single.js')
   window.__l = []
   window.__e.onmessage = (e) => window.__l.push(String(e.data))
   const s = (c) => window.__e.postMessage(c)
