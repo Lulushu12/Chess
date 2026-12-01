@@ -814,6 +814,7 @@ A small preview updates as you go.
 - Game review: Time per position
 - Live AI banter (optional)
 - Version and updates
+  - The APK shows its version, "Version 1.N", before the build id and date; N goes up with every APK build. The web version shows only the build id and date.
 
 # 15. Backups
 
