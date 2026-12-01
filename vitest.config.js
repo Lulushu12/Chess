@@ -11,6 +11,7 @@ export default defineConfig({
   define: {
     __BUILD_ID__: JSON.stringify("test"),
     __BUILD_DATE__: JSON.stringify("2026-01-01"),
+    __APP_VERSION__: JSON.stringify(""),
   },
   test: {
     include: ["test/unit/**/*.test.js"],
