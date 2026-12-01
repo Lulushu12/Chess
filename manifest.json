@@ -1,0 +1,38 @@
+{
+  "id": "/Chess/",
+  "name": "Chess",
+  "short_name": "Chess",
+  "description": "Local chess: play Stockfish bots, game review, analysis. Fully offline.",
+  "start_url": "/Chess/",
+  "scope": "/Chess/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#161512",
+  "theme_color": "#161512",
+  "icons": [
+    { "src": "/Chess/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Chess/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/Chess/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Chess/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play a bot",
+      "short_name": "Play",
+      "url": "/Chess/?action=play",
+      "icons": [{ "src": "/Chess/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Puzzles",
+      "short_name": "Puzzles",
+      "url": "/Chess/?action=puzzles",
+      "icons": [{ "src": "/Chess/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Analysis board",
+      "short_name": "Analysis",
+      "url": "/Chess/?action=analysis",
+      "icons": [{ "src": "/Chess/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
