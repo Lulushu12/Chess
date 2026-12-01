@@ -13,7 +13,7 @@ How to read it:
 - **Bold text** is exactly what the app shows on screen: a button, a heading, a label.
 - **Watch out** lists cover behaviour that is easy to miss or likely to surprise you. Some of these are probably bugs; the last chapter collects those.
 - **Code** lines name the source files under `apps/chess/src/` that implement the feature. Start there when something misbehaves.
-- The app runs in two places: in a browser as an installable web app (the **web** version, at `/chess/` on GitHub Pages), and as an **Android** app (the APK). They are the same app; where they differ, the guide says so.
+- The app runs in two places: in a browser as an installable web app (the **web** version, at `/Chess/` on GitHub Pages), and as an **Android** app (the APK). They are the same app; where they differ, the guide says so.
 
 Everything runs on the device. There are no accounts and no server. Stockfish 16 NNUE plays and analyses locally, and your data lives in the app's own storage until you back it up (chapter 15).
 
@@ -783,7 +783,7 @@ Removing the font you're using switches back to Sora.
 ### Board theme and piece style
 
 - **Board theme:** 34 boards, plain or textured (wood, speckle, linen, marble). The default is **Brown (lichess)**.
-- **Piece style:** 33 sets. The default is **Cburnett**. Many come in families (Staunton, Outline, Pebble, Slim, Blade, Prism, Letter, Orbit) whose variants share names with board themes, so a matching pair is easy to find.
+- **Piece style:** 33 sets. The default is **Classic (lichess)**. Many come in families (Staunton, Outline, Pebble, Slim, Blade, Prism, Letter, Orbit) whose variants share names with board themes, so a matching pair is easy to find.
 
 ### Board colours and coordinates
 

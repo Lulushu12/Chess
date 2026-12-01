@@ -2,11 +2,11 @@
 
 ## Chess: keep the manual current
 
-The chess app (`apps/chess`) has a manual in `docs/chess-replica/manual/`.
+The chess app has a manual in `docs/chess-replica/manual/`.
 `user-guide.md` is the source; `user-guide.html` is generated from it and
 must never be edited by hand.
 
-Any change to `apps/chess` that a user would notice (a new or removed screen,
+Any change to the app that a user would notice (a new or removed screen,
 button, setting, label, limit or default, or a change in how a feature
 behaves) updates `user-guide.md` in the same commit. If the change touches a
 chapter that is still marked "to come", add a line under that chapter's

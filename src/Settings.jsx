@@ -285,7 +285,7 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
         <summary>Version</summary>
         <div className="backuprow">
           <span className="hint small">
-            build {__BUILD_ID__} · {__BUILD_DATE__}
+            {__APP_VERSION__ ? `Version ${__APP_VERSION__} · ` : ""}build {__BUILD_ID__} · {__BUILD_DATE__}
           </span>
           <a className="linkbtn" href={RELEASE_URL} target="_blank" rel="noreferrer">
             Check for updates
