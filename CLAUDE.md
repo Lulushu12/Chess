@@ -42,6 +42,7 @@ web, from Puzzles' `games-v1.chessPrefs`; Puzzles keeps those keys for it.
   Playwright note below)
 - Desktop layout changes: screenshot the board screens at desktop sizes
   (e.g. 1440x900) as well as a phone.
+
 ## Part of a suite
 
 This app is one of several personal apps that used to live together in
