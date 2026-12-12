@@ -433,16 +433,28 @@ The screen shows the date and the puzzle's rating, your five hearts, and **🔥 
 3. **💡 Hint (costs a heart)** highlights the piece to move. You can't use it on your last heart.
 4. Solve it: **✓ Solved with N hearts left**. Run out: **Out of hearts. The streak starts again tomorrow.** An arrow then shows the answer, and **Play it** steps through the solution.
 
-Afterwards, a calendar shows solved and failed days with **Best streak: N days**, and **More puzzles** takes you to rated puzzles.
+Afterwards, **More puzzles** takes you to rated puzzles.
+
+A calendar sits under the board, with **Best streak: N days**. Days solved on the day are filled in the app colour, failed days are red, and days solved late (see below) are outlined. Today has a ring; the day you're looking at has a gold outline.
+
+### Earlier days
+
+Tap any past day on the calendar to open its puzzle. Use **‹** to go back a month; there's no limit on how far.
+
+- **A day you missed** opens as **Daily puzzle · late**, with five hearts. Its puzzle is picked the first time you open it, near your rating at that moment, and never one another daily already used. If you'd opened that day's puzzle on the day and left it unfinished, you carry on with it and the hearts you had left. Solving it shows **✓ Solved late with N hearts left** and outlines the day on the calendar.
+- **A day you already finished**, on time or late, opens as **Daily puzzle · practice**. A line says how you did originally. You play it again with fresh hearts, **Try again** restarts it, and nothing is saved: the calendar keeps the original result.
+- **Today's puzzle** goes back to today.
 
 ### The streak
 
-Your streak is the number of days in a row you've solved the daily. Today's unsolved puzzle doesn't break it until the day is over. A failed day or a skipped day resets it to zero.
+Your streak is the number of days in a row you've solved the daily on the day. Today's unsolved puzzle doesn't break it until the day is over. A failed day or a skipped day resets it to zero. **Solving a missed day later doesn't count and doesn't repair the streak.**
 
 ### Watch out
 
 - Only the puzzle's own solution is accepted, plus any move that gives checkmate. A different move that's just as good still counts as wrong.
-- Leaving partway through keeps your hearts but restarts the puzzle from its first move.
+- Leaving partway through keeps your hearts but restarts the puzzle from its first move. That goes for late days too.
+- A late day's puzzle depends on your rating when you first open it, so it isn't the puzzle you'd have had on the day.
+- Days solved late are in your backups, like everything else.
 
 **Code:** `Daily.jsx`, `daily.js`, `core/coach/puzzle.js`, `PuzzleSets.jsx` (`useWrongMoveTip`).
 

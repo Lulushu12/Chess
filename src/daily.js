@@ -80,3 +80,41 @@ export function dailyStatus(store, today) {
   if (d) return `${d.hearts} ${d.hearts === 1 ? "heart" : "hearts"} left`;
   return "New today · 5 hearts";
 }
+
+/**
+ * Every daily record the app holds, for pickDaily's "never repeat" rule:
+ * days played on the day (dailyLog), days played late (dailyPast), and
+ * today's puzzle while it's still open. Keyed so no two entries collide.
+ */
+export function usedDailies(store) {
+  const out = {};
+  for (const [d, e] of Object.entries(store.dailyPast || {})) out["late:" + d] = e;
+  for (const [d, e] of Object.entries(store.dailyLog || {})) out[d] = e;
+  if (store.daily?.id != null) out["open:" + store.daily.date] = store.daily;
+  return out;
+}
+
+/**
+ * What a calendar day holds: "today"; "onday" (played on the day, in
+ * dailyLog); "late" (played afterwards, in dailyPast); "open" (a past day
+ * with nothing played yet); or "future". result is the saved result, if any.
+ * Late results never count toward the streak.
+ */
+export function dailyDay(store, day, today) {
+  if (day > today) return { kind: "future", result: null };
+  if (day === today) {
+    const r = store.dailyLog?.[day]?.result ?? (store.daily?.date === day ? store.daily.result : null);
+    return { kind: "today", result: r ?? null };
+  }
+  const onDay = store.dailyLog?.[day];
+  if (onDay?.result) return { kind: "onday", result: onDay.result };
+  const late = store.dailyPast?.[day];
+  if (late) return { kind: "late", result: late.result ?? null };
+  return { kind: "open", result: null };
+}
+
+/** "2026-12-03" -> "Thursday 3 December" in the device's language. */
+export function dayLabel(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y, m - 1, d, 12).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+}
