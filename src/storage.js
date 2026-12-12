@@ -39,7 +39,8 @@ function freshStore() {
     drillProgress: {},
     blunderChecks: [], // {t, saved}: each time the blunder check stopped a move
     daily: null, // today's daily puzzle: {date, key, id, r, hearts, result}
-    dailyLog: {}, // date -> {id, result: "solved"|"failed", hearts}
+    dailyLog: {}, // date -> {id, result: "solved"|"failed", hearts}, played on the day
+    dailyPast: {}, // date -> {key, id, r, hearts, result}, a missed day played later; never in the streak
     analyses: [], // saved analyses {id, date, name, startFen, sans}, apart from the game cap
     clock: null, // the chess clock (Clock screen), see clock.js for shape
     clockPrefs: defaultClockPrefs(), // clock time controls, favourites, sound, vibration, tenths
@@ -125,6 +126,11 @@ function normalize(s) {
     blunderChecks: (Array.isArray(s.blunderChecks) ? s.blunderChecks : []).filter((c) => isObj(c) && Number.isFinite(c.t)),
     daily: isObj(s.daily) && typeof s.daily.date === "string" ? s.daily : null,
     dailyLog: isObj(s.dailyLog) ? s.dailyLog : {},
+    dailyPast: Object.fromEntries(
+      Object.entries(isObj(s.dailyPast) ? s.dailyPast : {}).filter(
+        ([d, e]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && isObj(e) && e.id != null && typeof e.key === "string" && Number.isFinite(e.hearts)
+      )
+    ),
     analyses: (Array.isArray(s.analyses) ? s.analyses : []).filter((a) => isObj(a) && a.id != null && Array.isArray(a.sans)),
     clock: normalizeClockGame(s.clock),
     clockPrefs: normalizeClockPrefs(s.clockPrefs),

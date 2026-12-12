@@ -363,6 +363,77 @@ test.describe("current behaviour", () => {
     expect((await readStore(page)).daily.id).toBe(d.id);
   });
 
+  // Earlier dailies: any past day opens from the calendar.
+  const dayBefore = (day, n = 1) => {
+    const [y, m, d] = day.split("-").map(Number);
+    const t = new Date(y, m - 1, d - n, 12);
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  };
+  const puzzleById = (key, id) =>
+    JSON.parse(readFileSync(new URL("../../public/puzzles.json", import.meta.url), "utf8")).puzzles[key].find((p) => p.i === id);
+  const openCalendarDay = async (page, day, today) => {
+    if (day.slice(0, 7) !== today.slice(0, 7)) await page.getByRole("button", { name: "Previous month" }).click();
+    await page.locator(".cal-grid button.cal-day", { hasText: new RegExp(`^${Number(day.slice(8))}$`) }).click();
+  };
+
+  test("a missed day can be played late, and it doesn't count toward the streak", async ({ page }) => {
+    const today = todayLocal();
+    const yesterday = dayBefore(today);
+    const { puzzle } = starterPick();
+    // solved two days ago, nothing yesterday: today's streak is 0
+    await seed(page, { dailyLog: { [dayBefore(today, 2)]: { id: puzzle.i, result: "solved", hearts: 5 } } });
+    await open(page);
+    await page.getByRole("button", { name: /Daily puzzle/ }).first().click();
+    await expect(page.locator(".hearts .full")).toHaveCount(5, { timeout: 30_000 });
+    await openCalendarDay(page, yesterday, today);
+
+    await expect(page.locator(".topbar")).toContainText("Daily puzzle · late");
+    await expect(page.getByText(/A missed day, played late/)).toBeVisible();
+    await expect.poll(async () => (await readStore(page)).dailyPast?.[yesterday]?.id ?? null).not.toBeNull();
+    const s0 = await readStore(page);
+    const late = s0.dailyPast[yesterday];
+    expect(late).toMatchObject({ hearts: 5, result: null });
+    expect(late.id).not.toBe(puzzle.i); // never a puzzle an earlier daily used
+    expect(late.id).not.toBe(s0.daily.id); // nor today's
+
+    const moves = puzzleById(late.key, late.id).m.split(" ");
+    for (let i = 1; i < moves.length; i += 2) await move(page, moves[i].slice(0, 2), moves[i].slice(2, 4));
+    await expect(page.locator(".okmsg")).toHaveText("✓ Solved late with 5 hearts left");
+    await expect(page.locator(".dailystreak")).toContainText("0 days");
+    await expect(page.locator(".cal-day.late.solved.sel")).toHaveCount(1);
+    const s = await readStore(page);
+    expect(s.dailyPast[yesterday]).toMatchObject({ result: "solved", hearts: 5 });
+    expect(s.dailyLog[yesterday]).toBeUndefined();
+
+    await button(page, /Today's puzzle/).click();
+    await expect(page.locator(".topbar")).not.toContainText("late");
+    await expect(page.locator(".dailystreak")).toContainText("0 days");
+  });
+
+  test("a finished daily opens as practice and keeps its result", async ({ page }) => {
+    const today = todayLocal();
+    const yesterday = dayBefore(today);
+    const { puzzle, moves } = starterPick();
+    const log = { [yesterday]: { id: puzzle.i, result: "failed", hearts: 0 } };
+    await seed(page, { dailyLog: log });
+    await open(page);
+    await page.getByRole("button", { name: /Daily puzzle/ }).first().click();
+    await expect(page.locator(".hearts .full")).toHaveCount(5, { timeout: 30_000 });
+    await expect(page.locator(".cal-day.failed")).toHaveCount(1);
+    await openCalendarDay(page, yesterday, today);
+
+    await expect(page.locator(".topbar")).toContainText("Daily puzzle · practice");
+    await expect(page.getByText(/You ran out of hearts on this one/)).toBeVisible();
+    for (let i = 1; i < moves.length; i += 2) await move(page, moves[i].slice(0, 2), moves[i].slice(2, 4));
+    await expect(page.locator(".okmsg")).toHaveText("✓ Solved with 5 hearts left (practice)");
+    await button(page, /Try again/).click();
+    await expect(page.locator(".okmsg")).toHaveCount(0);
+    await expect(page.locator(".hearts .full")).toHaveCount(5);
+    const s = await readStore(page);
+    expect(s.dailyLog).toEqual(log);
+    expect(s.dailyPast).toEqual({});
+  });
+
   // Plan item 12 (characterization first): the archive's star, delete and export.
   const THREE_GAMES = [
     { id: "a1", date: 3, mode: "bot", personaId: "x", playerColor: "w", sans: ["e4", "e5"], result: "1-0", review: null },
