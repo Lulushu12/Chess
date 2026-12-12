@@ -675,6 +675,25 @@ test.describe("current behaviour", () => {
     await expect(page.locator(".previewbar")).toContainText("Qh4#");
   });
 
+  // The engine used to stop when the tab was hidden and hold every queued
+  // search until it was visible again, so a review left in a background tab
+  // never finished. It now keeps running.
+  test("a review keeps analysing and finishes while the tab is hidden", async ({ page }) => {
+    await seed(page, {
+      settings: { reviewMovetime: 100 },
+      games: [{ id: "g1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
+    });
+    await open(page);
+    await button(page, /Game archive/).click();
+    await page.getByText(/tap to review/).first().click();
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect.poll(async () => (await readStore(page)).games[0].review?.moves?.length ?? 0, { timeout: 90_000 }).toBe(4);
+  });
+
   // Audit bug 2 (fixed in plan item 3): "Retry from here" used to replace a
   // game in progress without asking.
   test("retrying from a review asks before replacing a game in progress", async ({ page }) => {
