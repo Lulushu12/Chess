@@ -76,7 +76,7 @@ You may also see:
 ### Watch out
 
 - **Play again** on Home keeps your colour. **Rematch** at the end of a game swaps colours. Same bot, different behaviour.
-- The 5 MB storage figure only counts games and puzzles, not everything the app stores. The real limit is the browser's and can be hit before the banner says "nearly full".
+- The 5 MB storage figure only counts games, puzzles and events you added in Pro games (chapter 10), not everything the app stores. The real limit is the browser's and can be hit before the banner says "nearly full".
 - On the web, the chess app shares its storage with the other Life Architecture apps on the same site.
 
 **Code:** `Home.jsx`, `App.jsx` (`StorageBanner`, shortcut `ACTIONS`), `public/manifest.json`.
@@ -560,7 +560,7 @@ When it's done: **✓ Lesson complete**, the next lesson's title, and **Next les
 
 # 10. Pro games
 
-A library of 87,055 master games from 982 events, from 1851 to 2024; a shelf of 36 famous games, each with its story; and live tournaments relayed from lichess.org.
+A library of 87,068 master games from 983 events, from 1851 to 2026; a shelf of 36 famous games, each with its story; and live tournaments relayed from lichess.org.
 
 Reach it from Home → **Pro games**.
 
@@ -568,13 +568,14 @@ Reach it from Home → **Pro games**.
 
 ### The library
 
-The hub has five entries:
+The hub has six entries:
 
 - **🌟 Famous games:** 36 games every player should see, from "The Immortal Game" (1851) to Gukesh vs Ding. Each opens with its story under the board.
 - **📡 Live tournaments:** see "To come" below.
-- **👑 World Championship:** 59 events, 2,967 games, 1886 to 2024.
+- **👑 World Championship:** 60 events, 2,980 games, 1886 to 2026. The 2026 match (Sindarov vs Gukesh) comes from the lichess.org broadcast; everything older is from pgnmentor.com.
 - **🪜 Candidates & World Cups:** 64 events, 11,289 games, 1948 to 2024.
 - **🏛️ Tournament archive:** 859 events, 72,799 games, grouped into series such as Hastings (74 editions), the USSR Championship (58) and Wijk aan Zee (57).
+- **➕ Add an event:** see "To come" below.
 
 Event lists run newest first. An event shows its games as **White – Black**, with round, opening code, year and result. Big events show the first 200 games, then **Show more (N left)** adds 400 at a time.
 
@@ -605,6 +606,8 @@ Games open at the starting position. Step through with **‹ Prev** / **Next ›
 
 - Live tournaments
 - Downloading the library for offline use (web)
+- Adding your own event
+  - **➕ Add an event** takes an event name, a shelf (**World Championship**, **Candidates & World Cups** or **Tournament archive**) and the games as PGN, pasted or loaded with **Load a .pgn file**. Up to 500 games per event; set-up positions and Chess960 games are skipped. The event shows on that shelf marked **yours**, is kept on this device and in backups, and has **Delete this event** at the bottom.
 
 # 11. Custom position
 
@@ -842,7 +845,7 @@ For a backup over about 100,000 characters, the card warns that the clipboard ca
 
 ### What's in a backup
 
-Everything: settings, your record against each bot, the game in progress, all archived games and reviews, saved analyses, your mistake puzzles, puzzle progress and rating, lesson and drill progress, the blunder-check log, the daily puzzle log, the custom position, and the chess clock with its settings and favourites (chapter 16).
+Everything: settings, your record against each bot, the game in progress, all archived games and reviews, saved analyses, your mistake puzzles, puzzle progress and rating, lesson and drill progress, the blunder-check log, the daily puzzle log, the custom position, the chess clock with its settings and favourites (chapter 16), and events you added in Pro games (chapter 10).
 
 Left out on purpose: your AI key, your box address and token. Also not included: fonts you added, and the "last backup" date.
 

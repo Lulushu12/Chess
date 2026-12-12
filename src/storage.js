@@ -43,6 +43,7 @@ function freshStore() {
     analyses: [], // saved analyses {id, date, name, startFen, sans}, apart from the game cap
     clock: null, // the chess clock (Clock screen), see clock.js for shape
     clockPrefs: defaultClockPrefs(), // clock time controls, favourites, sound, vibration, tenths
+    proEvents: [], // events added in Pro games: {id: "u-…", name, cat, year, added, games: [{w,b,m,…}]}
   };
 }
 
@@ -50,6 +51,19 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 function validGame(g) {
   return isObj(g) && g.id != null && Array.isArray(g.sans) && g.sans.every((s) => typeof s === "string");
+}
+
+const PRO_EVENT_CATS = new Set(["wcc", "cycle", "tour"]);
+
+function normalizeProEvents(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter((e) => isObj(e) && typeof e.id === "string" && e.id.startsWith("u-") && typeof e.name === "string" && PRO_EVENT_CATS.has(e.cat) && Array.isArray(e.games))
+    .map((e) => ({
+      ...e,
+      year: Number.isInteger(e.year) ? e.year : null,
+      games: e.games.filter((g) => isObj(g) && typeof g.w === "string" && typeof g.b === "string" && typeof g.m === "string" && g.m.length > 0),
+    }))
+    .filter((e) => e.games.length > 0);
 }
 
 function validReview(r) {
@@ -114,6 +128,7 @@ function normalize(s) {
     analyses: (Array.isArray(s.analyses) ? s.analyses : []).filter((a) => isObj(a) && a.id != null && Array.isArray(a.sans)),
     clock: normalizeClockGame(s.clock),
     clockPrefs: normalizeClockPrefs(s.clockPrefs),
+    proEvents: normalizeProEvents(s.proEvents),
   };
   return capStore(out);
 }

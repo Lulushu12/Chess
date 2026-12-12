@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "./Board.jsx";
 import { TopBar, MoveList, useArrowKeys } from "./ui.jsx";
 import { newId } from "./storage.js";
 import { IS_NATIVE } from "./platform.js";
 import { useBackGuard } from "@shared/useHistoryNav.js";
+import { useConfirm } from "@shared/ui.jsx";
+import { parseEventPgn } from "./pgnEvent.js";
 import {
   loadGamesIndex,
   loadFamous,
@@ -16,6 +18,11 @@ import {
   fetchTour,
   fetchRoundGames,
   RESULT_LABEL,
+  MY_EVENT_MAX_GAMES,
+  SHELVES,
+  isMyEventId,
+  yearIn,
+  withMyEvents,
 } from "./gamesdb.js";
 
 // The games database: 87,000+ professional tournament games from 1851 to
@@ -27,10 +34,12 @@ export default function GamesDB({ store, setStore, nav }) {
   const go = (next) => setStack((s) => ({ page: next, trail: [...s.trail, s.page] }));
   const pop = () =>
     setStack((s) => (s.trail.length ? { page: s.trail[s.trail.length - 1], trail: s.trail.slice(0, -1) } : s));
+  // Swap the current page for another, so Back skips it (the Add screen after adding).
+  const replace = (next) => setStack((s) => ({ page: next, trail: s.trail }));
   const back = () => (trail.length === 0 ? nav("home") : pop());
   useBackGuard(trail.length > 0, pop);
 
-  const props = { store, setStore, nav, go, back };
+  const props = { store, setStore, nav, go, back, replace };
   switch (page.name) {
     case "famous":
       return <FamousList {...props} />;
@@ -42,6 +51,8 @@ export default function GamesDB({ store, setStore, nav }) {
       return <Catalog {...props} series={page.series} title={page.series} />;
     case "event":
       return <EventGames {...props} eventId={page.eventId} eventName={page.eventName} />;
+    case "addEvent":
+      return <AddEvent {...props} />;
     case "viewer":
       return <Viewer {...props} game={page.game} context={page.context} story={page.story} />;
     case "live":
@@ -57,15 +68,16 @@ export default function GamesDB({ store, setStore, nav }) {
 
 // ---------------------------------------------------------------------------
 
-function Hub({ nav, go }) {
+function Hub({ store, nav, go }) {
   const [counts, setCounts] = useState(null);
   const [dl, setDl] = useState(null); // null | {done,total} | "done" | "error:…"
 
   useEffect(() => {
     let dead = false;
     loadGamesIndex()
-      .then((idx) => {
+      .then((bundled) => {
         if (dead) return;
+        const idx = withMyEvents(bundled, store.proEvents);
         const c = { wcc: 0, cycle: 0, tour: 0, events: idx.events.length, games: 0 };
         for (const e of idx.events) {
           c[e.cat] += e.n;
@@ -77,7 +89,7 @@ function Hub({ nav, go }) {
     return () => {
       dead = true;
     };
-  }, []);
+  }, [store.proEvents]);
 
   const startDownload = () => {
     setDl({ done: 0, total: 1 });
@@ -112,6 +124,9 @@ function Hub({ nav, go }) {
         </button>
         <button className="menubtn" onClick={() => go({ name: "archive" })}>
           <span className="mb-icon">🏛️</span>Tournament archive
+        </button>
+        <button className="menubtn" onClick={() => go({ name: "addEvent" })}>
+          <span className="mb-icon">➕</span>Add an event
         </button>
       </div>
 
@@ -153,7 +168,8 @@ function Hub({ nav, go }) {
       <p className="hint small footernote">
         Every World Championship match since 1886, Candidates and Interzonals, and the great
         tournaments from Hastings 1895 to today's super-events, validated move by move. Game data
-        from pgnmentor.com; live relay by lichess.org.
+        from pgnmentor.com, and the 2026 World Championship from the lichess.org broadcast; live relay
+        by lichess.org.
       </p>
     </div>
   );
@@ -203,8 +219,9 @@ function FamousList({ back, go }) {
 // ---------------------------------------------------------------------------
 
 // Event list, either for a fixed category (wcc / cycle) or one series.
-function Catalog({ back, go, cat, series, title }) {
-  const [idx, setIdx] = useState(null);
+function Catalog({ store, back, go, cat, series, title }) {
+  const [bundled, setIdx] = useState(null);
+  const idx = useMemo(() => withMyEvents(bundled, store.proEvents), [bundled, store.proEvents]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -234,7 +251,7 @@ function Catalog({ back, go, cat, series, title }) {
           onClick={() => go({ name: "event", eventId: e.id, eventName: e.name })}
         >
           <span className="or-name">{e.name}</span>
-          <span className="or-plays">{e.n} games</span>
+          <span className="or-plays">{e.n} games{e.mine ? " · yours" : ""}</span>
         </button>
       ))}
     </div>
@@ -242,8 +259,9 @@ function Catalog({ back, go, cat, series, title }) {
 }
 
 // Search + browse the full tournament archive, grouped by series.
-function Archive({ back, go }) {
-  const [idx, setIdx] = useState(null);
+function Archive({ store, back, go }) {
+  const [bundled, setIdx] = useState(null);
+  const idx = useMemo(() => withMyEvents(bundled, store.proEvents), [bundled, store.proEvents]);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
 
@@ -289,7 +307,7 @@ function Archive({ back, go }) {
               onClick={() => go({ name: "event", eventId: e.id, eventName: e.name })}
             >
               <span className="or-name">{e.name}</span>
-              <span className="or-plays">{e.n} games</span>
+              <span className="or-plays">{e.n} games{e.mine ? " · yours" : ""}</span>
             </button>
           ))
         : grouped.map((g) =>
@@ -300,7 +318,7 @@ function Archive({ back, go }) {
                 onClick={() => go({ name: "event", eventId: g.events[0].id, eventName: g.events[0].name })}
               >
                 <span className="or-name">{g.events[0].name}</span>
-                <span className="or-plays">{g.events[0].n} games</span>
+                <span className="or-plays">{g.events[0].n} games{g.events[0].mine ? " · yours" : ""}</span>
               </button>
             ) : (
               <button key={g.series} className="openrow" onClick={() => go({ name: "series", series: g.series })}>
@@ -318,11 +336,15 @@ function Archive({ back, go }) {
 
 // ---------------------------------------------------------------------------
 
-function EventGames({ back, go, eventId, eventName }) {
+function EventGames({ store, setStore, back, go, eventId, eventName }) {
   const [ev, setEv] = useState(null);
   const [error, setError] = useState("");
+  const [confirm, confirmSheet] = useConfirm();
+  const isMine = isMyEventId(eventId);
+  const mine = isMine ? (store.proEvents || []).find((e) => e.id === eventId) : null;
 
   useEffect(() => {
+    if (isMine) return;
     let dead = false;
     setEv(null);
     loadEvent(eventId)
@@ -331,18 +353,184 @@ function EventGames({ back, go, eventId, eventName }) {
     return () => {
       dead = true;
     };
-  }, [eventId]);
+  }, [eventId, isMine]);
+
+  const games = isMine ? mine?.games : ev?.games;
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: "Delete this event?",
+      message: `${eventName} and its ${mine.games.length} games are removed from this device. This can't be undone.`,
+      confirmLabel: "Delete event",
+      danger: true,
+    });
+    if (!ok) return;
+    setStore((s) => ({ ...s, proEvents: (s.proEvents || []).filter((e) => e.id !== eventId) }));
+    back();
+  };
 
   return (
     <div className="page">
-      <TopBar title={eventName} sub={ev ? `${ev.games.length} games` : ""} onBack={back} />
+      <TopBar title={eventName} sub={games ? `${games.length} games${isMine ? " · added by you" : ""}` : ""} onBack={back} />
       {error && (
         <p className="warn">
           Couldn't load this event, it may not be cached for offline yet. ({error})
         </p>
       )}
-      {!ev && !error && <p className="hint">Loading…</p>}
-      {ev && <GameRows games={ev.games} onOpen={(g) => go({ name: "viewer", game: g, context: eventName })} />}
+      {isMine && !mine && <p className="warn">This event has been deleted.</p>}
+      {!isMine && !ev && !error && <p className="hint">Loading…</p>}
+      {games && <GameRows games={games} onOpen={(g) => go({ name: "viewer", game: g, context: eventName })} />}
+      {mine && (
+        <div className="btnrow">
+          <button className="linkbtn danger" onClick={remove}>
+            Delete this event
+          </button>
+        </div>
+      )}
+      {confirmSheet}
+    </div>
+  );
+}
+
+// Add an event from a PGN you paste or load. It's kept on this device (and in
+// backups), on the shelf you pick, and checked like the bundled library.
+function AddEvent({ store, setStore, back, replace }) {
+  const [name, setName] = useState("");
+  const [cat, setCat] = useState("tour");
+  const [text, setText] = useState("");
+  const [fileMsg, setFileMsg] = useState("");
+  const [idx, setIdx] = useState(null);
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    let dead = false;
+    loadGamesIndex()
+      .then((d) => !dead && setIdx(d))
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, []);
+
+  // Replaying a few hundred games takes a moment; keep typing responsive.
+  const pgn = useDeferredValue(text);
+  const parsed = useMemo(() => (pgn.trim() ? parseEventPgn(pgn) : null), [pgn]);
+  const n = parsed?.games.length || 0;
+
+  const nm = name.trim();
+  const taken =
+    nm !== "" &&
+    [...(idx?.events || []), ...(store.proEvents || [])].some((e) => e.name.toLowerCase() === nm.toLowerCase());
+
+  let problem = "";
+  if (!nm) problem = "Give the event a name.";
+  else if (taken) problem = `There's already an event called “${nm}”.`;
+  else if (!parsed) problem = "Paste a PGN or load a .pgn file.";
+  else if (n === 0) problem = "No games found in that PGN.";
+  else if (n > MY_EVENT_MAX_GAMES)
+    problem = `That's ${n} games; one event can hold at most ${MY_EVENT_MAX_GAMES}. Split the PGN into smaller events.`;
+  const soft = !nm || (!parsed && !taken);
+
+  const onFile = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) {
+      setFileMsg("That file is over 5 MB, too big for one event.");
+      return;
+    }
+    try {
+      setText(await f.text());
+      setFileMsg(`Loaded ${f.name}.`);
+      if (!nm) setName(f.name.replace(/\.pgn$/i, ""));
+    } catch {
+      setFileMsg("Couldn't read that file.");
+    }
+  };
+
+  const add = () => {
+    if (problem || pgn !== text) return;
+    const ev = { id: "u-" + newId(), name: nm, cat, year: yearIn(nm) ?? parsed.year, added: Date.now(), games: parsed.games };
+    setStore((s) => ({ ...s, proEvents: [...(s.proEvents || []), ev] }));
+    replace({ name: "event", eventId: ev.id, eventName: ev.name });
+  };
+
+  return (
+    <div className="page">
+      <TopBar title="Add an event" sub="From a PGN, kept on this device" onBack={back} />
+
+      <div className="card">
+        <label className="setlabel" htmlFor="addev-name">
+          Event name
+        </label>
+        <input
+          id="addev-name"
+          className="input"
+          placeholder="e.g. Tata Steel 2027"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+
+        <span className="setlabel">Shelf</span>
+        <div className="chips" role="radiogroup" aria-label="Shelf">
+          {SHELVES.map((sh) => (
+            <button
+              key={sh.cat}
+              role="radio"
+              aria-checked={cat === sh.cat}
+              className={"chip" + (cat === sh.cat ? " sel" : "")}
+              onClick={() => setCat(sh.cat)}
+            >
+              {sh.title}
+            </button>
+          ))}
+        </div>
+
+        <label className="setlabel" htmlFor="addev-pgn">
+          Games (PGN)
+        </label>
+        <textarea
+          id="addev-pgn"
+          className="input backuptext"
+          rows={8}
+          placeholder="Paste the PGN of every game in the event…"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <div className="btnrow">
+          <button className="linkbtn" onClick={() => fileRef.current?.click()}>
+            Load a .pgn file
+          </button>
+          <input ref={fileRef} type="file" accept=".pgn,application/x-chess-pgn,text/plain" hidden data-testid="pgn-file" onChange={onFile} />
+        </div>
+        {fileMsg && <p className="hint small">{fileMsg}</p>}
+
+        {n > 0 && n <= MY_EVENT_MAX_GAMES && (
+          <p className="okmsg">
+            {n} {n === 1 ? "game" : "games"} found.
+          </p>
+        )}
+        {parsed?.skipped > 0 && (
+          <p className="hint small">
+            {parsed.skipped} skipped: games from a set-up position and Chess960 games can't be shown.
+          </p>
+        )}
+        {parsed?.dropped > 0 && (
+          <p className="hint small">{parsed.dropped} couldn't be read (illegal or too few moves) and will be left out.</p>
+        )}
+        {problem && <p className={soft ? "hint small" : "warn"}>{problem}</p>}
+
+        <div className="btnrow">
+          <button className="bigbtn" disabled={!!problem || pgn !== text} onClick={add}>
+            {n > 0 && !problem ? `Add ${n} ${n === 1 ? "game" : "games"}` : "Add event"}
+          </button>
+        </div>
+      </div>
+
+      <p className="hint small footernote">
+        The event is saved on this device and included in your backups. It doesn't reach your other devices unless you
+        restore a backup there. Up to {MY_EVENT_MAX_GAMES} games per event.
+      </p>
     </div>
   );
 }

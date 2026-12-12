@@ -36,11 +36,11 @@ const ACTIONS = { play: { screen: "play", pick: true }, puzzles: { screen: "puzz
 function StorageBanner({ store, status }) {
   const used = useMemo(() => {
     try {
-      return JSON.stringify(store.games).length + JSON.stringify(store.puzzles).length;
+      return JSON.stringify(store.games).length + JSON.stringify(store.puzzles).length + JSON.stringify(store.proEvents || []).length;
     } catch {
       return 0;
     }
-  }, [store.games, store.puzzles]);
+  }, [store.games, store.puzzles, store.proEvents]);
   let text = null;
   if (!status.ok) text = "Storage full: changes are not being saved. Export and delete old games in the Archive to free space.";
   else if (store._recovered)

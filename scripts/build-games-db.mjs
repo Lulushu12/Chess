@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Chess } from "chess.js";
+import { splitGames, tokenize, validate, toRecord } from "../src/pgnEvent.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -36,89 +36,9 @@ export function readPgn(path) {
   return utf8.includes("�") ? buf.toString("latin1") : utf8;
 }
 
-/** Split a multi-game PGN into { headers: {}, moveText } records. */
-export function splitGames(text) {
-  const games = [];
-  let headers = null;
-  let moves = [];
-  const flush = () => {
-    if (headers) games.push({ headers, moveText: moves.join(" ") });
-    headers = null;
-    moves = [];
-  };
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (line.startsWith("[") && /^\[\s*\w+\s+"/.test(line)) {
-      if (moves.length) flush();
-      headers = headers || {};
-      const m = line.match(/^\[\s*(\w+)\s+"(.*)"\s*\]/);
-      if (m) headers[m[1]] = m[2].replace(/\\"/g, '"').replace(/\\\\/g, "\\");
-    } else if (line) {
-      if (!headers) continue; // stray text before any header
-      moves.push(line);
-    }
-  }
-  flush();
-  return games;
-}
-
-/** Strip comments, variations and NAGs; return bare move tokens. */
-export function tokenize(moveText) {
-  let t = moveText;
-  t = t.replace(/\{[^}]*\}/g, " "); // {comments}
-  t = t.replace(/;[^\n]*/g, " "); // ; comments
-  // nested (variations) — repeat innermost-first
-  let prev;
-  do {
-    prev = t;
-    t = t.replace(/\([^()]*\)/g, " ");
-  } while (t !== prev);
-  t = t.replace(/\$\d+/g, " "); // NAGs
-  return t
-    .split(/\s+/)
-    .filter(Boolean)
-    .filter((tok) => !/^\d+\.+$/.test(tok)) // move numbers
-    .filter((tok) => !["1-0", "0-1", "1/2-1/2", "*"].includes(tok))
-    .map((tok) => tok.replace(/^\d+\.+/, "")) // "12.e4" glued numbers
-    .filter((tok) => tok !== "..." && tok !== "");
-}
-
-/** Replay tokens through chess.js. Returns SAN array or null if invalid. */
-export function validate(tokens) {
-  const c = new Chess();
-  const sans = [];
-  for (const tok of tokens) {
-    let mv = null;
-    try {
-      mv = c.move(tok, { strict: false });
-    } catch {
-      return null;
-    }
-    if (!mv) return null;
-    sans.push(mv.san);
-  }
-  return sans;
-}
-
-const RESULT = { "1-0": "1-0", "0-1": "0-1", "1/2-1/2": "=" };
-
-export function toRecord(headers, sans) {
-  const g = {
-    w: headers.White || "?",
-    b: headers.Black || "?",
-    m: sans.join(" "),
-  };
-  const res = RESULT[headers.Result];
-  if (res) g.res = res;
-  if (headers.Date && headers.Date !== "????.??.??") g.d = headers.Date;
-  if (headers.Round && headers.Round !== "?") g.rd = headers.Round;
-  if (headers.ECO && /^[A-E]\d\d$/.test(headers.ECO)) g.eco = headers.ECO;
-  const we = parseInt(headers.WhiteElo, 10);
-  const be = parseInt(headers.BlackElo, 10);
-  if (we) g.we = we;
-  if (be) g.be = be;
-  return g;
-}
+// splitGames, tokenize, validate and toRecord live in src/pgnEvent.js, shared
+// with the app's "Add an event" screen. Re-exported for build-famous-games.mjs.
+export { splitGames, tokenize, validate, toRecord };
 
 // ---------------------------------------------------------------------------
 // Event naming
