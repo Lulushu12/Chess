@@ -7,26 +7,9 @@
 
 const ENGINE_URL = import.meta.env.BASE_URL + "engine/stockfish-nnue-16-single.js";
 
-// A hidden tab or a backgrounded APK must not keep Stockfish at full CPU:
-// the running search is stopped and queued jobs wait until the page is visible.
-const liveEngines = new Set();
-let visibleWaiters = [];
-const isHidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
-function whenVisible() {
-  if (!isHidden()) return Promise.resolve();
-  return new Promise((resolve) => visibleWaiters.push(resolve));
-}
-if (typeof document !== "undefined") {
-  document.addEventListener("visibilitychange", () => {
-    if (isHidden()) {
-      for (const e of liveEngines) e.stopCurrent();
-    } else {
-      const waiting = visibleWaiters;
-      visibleWaiters = [];
-      for (const r of waiting) r();
-    }
-  });
-}
+// The engine keeps running when the tab is hidden or the APK is in the
+// background: a long Game Review can be left to finish on its own. On Android
+// the system may still freeze or kill the app; there is no foreground service.
 
 export class Engine {
   /**
@@ -50,7 +33,6 @@ export class Engine {
     this.pending = 0;
     this.gens = new Map();
     this.currentTag = null;
-    liveEngines.add(this);
   }
 
   _init() {
@@ -80,12 +62,11 @@ export class Engine {
   // Serialize engine jobs; each job gets exclusive use of the worker.
   _run(job) {
     this.pending++;
-    const gated = () =>
-      whenVisible().then(() => {
-        this.busy = true;
-        return job();
-      });
-    const next = this.queue.then(gated, gated).finally(() => {
+    const start = () => {
+      this.busy = true;
+      return job();
+    };
+    const next = this.queue.then(start, start).finally(() => {
       this.busy = false;
       this.currentTag = null;
       this.pending--;
@@ -147,7 +128,6 @@ export class Engine {
   }
 
   destroy() {
-    liveEngines.delete(this);
     this.worker.terminate();
   }
 }

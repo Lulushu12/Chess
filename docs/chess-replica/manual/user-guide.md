@@ -284,6 +284,7 @@ In bot games and imported games, your Mistakes, Blunders and Misses also become 
 ### Watch out
 
 - **Leaving the review while it's analysing cancels it.** Coming back starts from the beginning.
+- **Switching to another tab or app doesn't stop the analysis.** It keeps going in the background, so you can leave a long review to finish. On Android the system can still pause the app (the review carries on when you come back) or close it (the unfinished review is lost and you start it again).
 - **Play it out vs a bot** on a game that wasn't a bot game always gives you **Mimi, the 800 English bot**. The code meant to pick a middle-strength bot; this is a bug.
 - A game played out from review counts toward that bot's record but has no help level, so its aids follow the old Settings option **Eval bar in casual games**.
 - Side lines you play during a review aren't saved.
@@ -323,7 +324,7 @@ The title is **Analysis board**. Underneath is the opening name if your moves fo
 - **Verdict on your move:** for example **e4: Mistake · best was Nf3 (0.8)**. **show me** shows the position before your move with the best move drawn.
 - **⚠ Threats** (on by default): up to two red arrows for real threats.
 
-Each position gets one search of 0.6 seconds, so the depth depends on how fast your phone is. The engine pauses while the app is in the background.
+Each position gets one search of 0.6 seconds, so the depth depends on how fast your phone is. The engine keeps running while the app is in the background or in another browser tab, though on Android the system can still pause or close the app.
 
 ### Side lines
 
