@@ -60,6 +60,48 @@ export function groupSeries(entries) {
 }
 
 // ---------------------------------------------------------------------------
+// Events you add yourself ("Add an event"). They live in the store
+// (store.proEvents, so they're in backups), not in public/games, and show up
+// on the shelf you picked next to the bundled events. Ids start with "u-",
+// which no bundled event id does.
+
+export const MY_EVENT_MAX_GAMES = 500;
+
+export const SHELVES = [
+  { cat: "wcc", title: "World Championship" },
+  { cat: "cycle", title: "Candidates & World Cups" },
+  { cat: "tour", title: "Tournament archive" },
+];
+
+export const isMyEventId = (id) => typeof id === "string" && id.startsWith("u-");
+
+/** The first plausible year (1800 to 2099) written in a name, or null. */
+export function yearIn(name) {
+  const m = String(name || "").match(/\b(1[89]\d\d|20\d\d)\b/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+/** "Tata Steel 2027" -> "Tata Steel", so it joins that series in the archive. */
+export function myEventSeries(name) {
+  return String(name).replace(/\s*\b\d{4}\b\s*$/, "").trim() || String(name);
+}
+
+/** The catalogue with your own events added as index rows ({ ..., mine: true }). */
+export function withMyEvents(idx, mine) {
+  if (!idx || !Array.isArray(mine) || !mine.length) return idx;
+  const rows = mine.map((e) => ({
+    id: e.id,
+    name: e.name,
+    series: myEventSeries(e.name),
+    year: e.year ?? null,
+    cat: e.cat,
+    n: e.games.length,
+    mine: true,
+  }));
+  return { ...idx, events: [...idx.events, ...rows] };
+}
+
+// ---------------------------------------------------------------------------
 // Offline bulk download: fetch every event file once so the service worker
 // caches the whole database. ~40 MB — only on explicit request.
 

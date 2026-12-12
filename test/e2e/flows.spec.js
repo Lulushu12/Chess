@@ -1002,6 +1002,60 @@ test.describe("current behaviour", () => {
     await expect(bottom).toContainText("Paused");
   });
 
+  test("the 2026 World Championship is on the World Championship shelf", async ({ page }) => {
+    await seed(page, null);
+    await open(page);
+    await button(page, /Pro games/).click();
+    await button(page, /World Championship/).click();
+    await button(page, /World Championship 2026/).click();
+    await expect(page.locator(".dbgame")).toHaveCount(13);
+    await expect(page.locator(".dbgame").first()).toContainText("Sindarov");
+  });
+
+  test("an event pasted as PGN joins the shelf you pick, and can be deleted", async ({ page }) => {
+    await seed(page, null);
+    await open(page);
+    await button(page, /Pro games/).click();
+    await button(page, /Add an event/).click();
+
+    const pgn = `[Event "Club"]\n[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n[Date "2027.01.05"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0\n\n` +
+      `[Event "Club"]\n[White "Cy"]\n[Black "Di"]\n[Result "*"]\n\n1. e4 e4 *\n`;
+    const add = page.locator(".page .bigbtn", { hasText: /Add/ });
+    await page.getByLabel("Games (PGN)").fill(pgn);
+    await expect(page.getByText("Give the event a name.")).toBeVisible();
+    await expect(add).toBeDisabled();
+    await page.getByLabel("Event name").fill("Wijk aan Zee 2024"); // the library already has it
+    await expect(page.getByText(/There's already an event called/)).toBeVisible();
+    await page.getByLabel("Event name").fill("Club Championship 2027");
+    await expect(page.getByText("1 game found.")).toBeVisible();
+    await expect(page.getByText(/1 couldn't be read/)).toBeVisible();
+    await page.getByRole("radio", { name: "Tournament archive" }).click();
+    await expect(add).toHaveText("Add 1 game");
+    await add.click();
+
+    // straight to the new event; Back skips the Add screen
+    await expect(page.locator(".topbar")).toContainText("Club Championship 2027");
+    await expect(page.locator(".dbgame")).toHaveCount(1);
+    const stored = (await readStore(page)).proEvents;
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ name: "Club Championship 2027", cat: "tour", year: 2027 });
+    expect(stored[0].games[0]).toMatchObject({ w: "Ann", b: "Bob", res: "1-0", m: "e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#" });
+
+    await page.locator(".dbgame").first().click();
+    await expect(page.locator(".movelist .mlmove")).toHaveCount(7);
+    await page.goBack();
+    await page.goBack();
+    await expect(button(page, /Add an event/)).toBeVisible();
+
+    await button(page, /Tournament archive/).click();
+    await page.getByPlaceholder(/Search/).fill("Club Championship");
+    await expect(button(page, /Club Championship 2027/)).toContainText("yours");
+    await button(page, /Club Championship 2027/).click();
+    await button(page, /Delete this event/).click();
+    await button(page, /^Delete event$/).click();
+    await expect.poll(async () => (await readStore(page)).proEvents.length).toBe(0);
+  });
+
   test("the opening explorer walks a line and hands it to the drill", async ({ page }) => {
     await seed(page, null);
     await open(page);
