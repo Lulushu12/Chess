@@ -153,7 +153,8 @@ function Hub({ nav, go }) {
       <p className="hint small footernote">
         Every World Championship match since 1886, Candidates and Interzonals, and the great
         tournaments from Hastings 1895 to today's super-events, validated move by move. Game data
-        from pgnmentor.com; live relay by lichess.org.
+        from pgnmentor.com, and the 2026 World Championship from the lichess.org broadcast; live relay
+        by lichess.org.
       </p>
     </div>
   );

@@ -560,7 +560,7 @@ When it's done: **✓ Lesson complete**, the next lesson's title, and **Next les
 
 # 10. Pro games
 
-A library of 87,055 master games from 982 events, from 1851 to 2024; a shelf of 36 famous games, each with its story; and live tournaments relayed from lichess.org.
+A library of 87,068 master games from 983 events, from 1851 to 2026; a shelf of 36 famous games, each with its story; and live tournaments relayed from lichess.org.
 
 Reach it from Home → **Pro games**.
 
@@ -572,7 +572,7 @@ The hub has five entries:
 
 - **🌟 Famous games:** 36 games every player should see, from "The Immortal Game" (1851) to Gukesh vs Ding. Each opens with its story under the board.
 - **📡 Live tournaments:** see "To come" below.
-- **👑 World Championship:** 59 events, 2,967 games, 1886 to 2024.
+- **👑 World Championship:** 60 events, 2,980 games, 1886 to 2026. The 2026 match (Sindarov vs Gukesh) comes from the lichess.org broadcast; everything older is from pgnmentor.com.
 - **🪜 Candidates & World Cups:** 64 events, 11,289 games, 1948 to 2024.
 - **🏛️ Tournament archive:** 859 events, 72,799 games, grouped into series such as Hastings (74 editions), the USSR Championship (58) and Wijk aan Zee (57).
 
