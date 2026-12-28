@@ -64,10 +64,14 @@ function BotPicker({ store, setStore, nav, view }) {
     return out;
   }, [store.games, roster]);
 
-  // Open at the level you last played, so the bots that fit you are on screen.
+  // Open at the level you last played, so the bots that fit you are on screen,
+  // just below the pinned settings rather than hidden under them.
+  const headRef = useRef(null);
   useEffect(() => {
-    const elo = recent[0]?.elo;
-    if (elo && levelRefs.current[elo]) levelRefs.current[elo].scrollIntoView({ block: "start" });
+    const el = levelRefs.current[recent[0]?.elo];
+    if (!el) return;
+    const head = headRef.current?.offsetHeight || 0;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 8) });
   }, [recent]);
 
   const start = (persona) => {
@@ -81,52 +85,46 @@ function BotPicker({ store, setStore, nav, view }) {
     nav("play");
   };
 
+  const radio = (sel, label, onClick) => (
+    <button key={label} role="radio" aria-checked={sel} className={"chip" + (sel ? " sel" : "")} onClick={onClick}>
+      {label}
+    </button>
+  );
+
   return (
     <div className="page">
-      <TopBar
-        title="Choose your opponent"
-        sub={fromLabel ? `From: ${fromLabel}` : null}
-        onBack={() => nav("home")}
-      />
-      <div className="setrow">
-        <span className="setlabel">Bots speak</span>
-        <div className="chips">
-          <button className={"chip" + (lang === "ro" ? " sel" : "")} onClick={() => setLang("ro")}>
-            Română
-          </button>
-          <button className={"chip" + (lang === "en" ? " sel" : "")} onClick={() => setLang("en")}>
-            English
-          </button>
-        </div>
-      </div>
-      <div className="setrow">
-        <span className="setlabel">You play</span>
-        <div className="chips">
-          <button className={"chip" + (color === "w" ? " sel" : "")} onClick={() => setColor("w")}>
-            White
-          </button>
-          <button className={"chip" + (color === "b" ? " sel" : "")} onClick={() => setColor("b")}>
-            Black
-          </button>
-          <button className={"chip" + (color === "r" ? " sel" : "")} onClick={() => setColor("r")}>
-            Random
-          </button>
-        </div>
-      </div>
-      <div className="setrow helprow">
-        <span className="setlabel">Help</span>
-        <div className="chips" role="radiogroup" aria-label="Help level">
-          {HELP_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              role="radio"
-              aria-checked={preset === p.id}
-              className={"chip" + (preset === p.id ? " sel" : "")}
-              onClick={() => setPreset(p.id)}
-            >
-              {p.name}
-            </button>
-          ))}
+      {/* Pinned with the title bar, so the settings stay in view while you
+          scroll the bots. Kept compact: on a phone it's two short rows. */}
+      <div className="pickhead" ref={headRef}>
+        <TopBar
+          title="Choose your opponent"
+          sub={fromLabel ? `From: ${fromLabel}` : null}
+          onBack={() => nav("home")}
+        />
+        <div className="pickset">
+          <div className="pickrow">
+            <div className="pickgroup">
+              <span className="picklabel">Bots speak</span>
+              <div className="chips" role="radiogroup" aria-label="Bots speak">
+                {radio(lang === "ro", "Română", () => setLang("ro"))}
+                {radio(lang === "en", "English", () => setLang("en"))}
+              </div>
+            </div>
+            <div className="pickgroup">
+              <span className="picklabel">You play</span>
+              <div className="chips" role="radiogroup" aria-label="You play">
+                {radio(color === "w", "White", () => setColor("w"))}
+                {radio(color === "b", "Black", () => setColor("b"))}
+                {radio(color === "r", "Random", () => setColor("r"))}
+              </div>
+            </div>
+          </div>
+          <div className="pickgroup pickhelp">
+            <span className="picklabel">Help</span>
+            <div className="chips" role="radiogroup" aria-label="Help level">
+              {HELP_PRESETS.map((p) => radio(preset === p.id, p.name, () => setPreset(p.id)))}
+            </div>
+          </div>
         </div>
       </div>
       <p className="hint small helpblurb">{HELP_PRESETS.find((p) => p.id === preset)?.blurb}. You can change it during the game.</p>

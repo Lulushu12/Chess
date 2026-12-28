@@ -2001,6 +2001,74 @@ button.lessonrow {
   visibility: hidden;
   transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
+/* Bot picker: the title bar and the game settings, pinned together. */
+.pickhead {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  box-shadow: 0 8px 10px -10px rgba(0, 0, 0, 0.6);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.pickhead .topbar {
+  position: static;
+  box-shadow: none;
+}
+.pickset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pickrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 8px;
+}
+.pickgroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.picklabel {
+  display: none;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pickhead .chips {
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+}
+.pickhead .chip {
+  padding: 5px 9px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.pickhelp .chips {
+  flex: 1;
+}
+.pickhelp .chip {
+  flex: 1;
+  text-align: center;
+}
+@media (min-width: 600px) {
+  .picklabel {
+    display: inline;
+  }
+  .pickrow {
+    justify-content: flex-start;
+    gap: 6px 28px;
+  }
+  .pickhelp .chips {
+    flex: 0 1 auto;
+  }
+  .pickhelp .chip {
+    flex: 0 1 auto;
+  }
+}
 @media (max-width: 899px) {
   .botgame {
     display: flex;
