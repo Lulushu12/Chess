@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { winPct } from "./engine.js";
+import { scopeSvg } from "./pieceSvg.js";
 
 // Piece sets (SVGs from lichess, see README attribution) inlined at build
 // time — fully offline. Folder name = set id: pieces/<set>/<wK…bP>.svg
@@ -12,7 +13,7 @@ export const PIECE_SETS = {};
 for (const [path, svg] of Object.entries(pieceModules)) {
   const m = path.match(/\.\/pieces\/([^/]+)\/([wb][KQRBNP])\.svg$/);
   if (!m) continue;
-  (PIECE_SETS[m[1]] = PIECE_SETS[m[1]] || {})[m[2]] = svg;
+  (PIECE_SETS[m[1]] = PIECE_SETS[m[1]] || {})[m[2]] = scopeSvg(svg, `pc-${m[1]}-${m[2]}`);
 }
 export const PIECE_SET_NAMES = {
   cburnett: "Classic (lichess)",
