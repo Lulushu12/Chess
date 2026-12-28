@@ -105,7 +105,7 @@ The three settings (**Bots speak**, **You play**, **Help**) are pinned under the
 1. **Bots speak:** choose **Română** or **English**. The default is Română. This switches which 75 bots you see and the language they chat in. The coach always speaks English.
 2. **You play:** choose **White**, **Black** or **Random**. White is the default. **Random** is decided when the game starts.
 3. **Help:** choose **On my own**, **Some help** or **Full help**. The default is whatever you used last, or **Some help** the first time. You can change it during the game.
-4. **Pick a bot.** Bots are grouped by rating (800 to 3200). Each shows its avatar and name, your record against it, and **✓ N clean** if you've beaten it without help. **Recent opponents** at the top lists the last three you played. The list opens scrolled to your last opponent's level.
+4. **Pick a bot.** Bots are grouped by rating (800 to 3200). Each shows its emoji and name (no two bots in the same language share an emoji), your record against it, and **✓ N clean** if you've beaten it without help. **Recent opponents** at the top lists the last three you played. The list opens scrolled to your last opponent's level.
 5. **Tapping a bot starts the game immediately.** There's no confirm step.
 
 ### Strength
@@ -159,6 +159,7 @@ A game is **clean** only if it was played on **On my own** from start to finish 
 - Browsing earlier moves and branching
 - Premoves
 - Game end: Review game, Rematch, New game
+  - Winning a game sets off a short confetti burst over the board (a soft glow instead if your device asks for reduced motion).
 - Live AI banter
 
 # 3. Pass & Play
@@ -173,6 +174,8 @@ Reach it from Home → **Pass & play**, which always opens the setup screen. To 
 
 The screen is titled **Pass & play**, **Two players, one phone**.
 
+**Players:** a name box for White (♙) and one for Black (♟), up to 24 characters each. Left empty, they're just **White** and **Black**. They start filled in with the names from your last saved Pass & play game. **⇅ Swap colours** swaps the two names.
+
 | Option | Choices | Default |
 |---|---|---|
 | **Flip board each move** | on / off | on |
@@ -180,18 +183,20 @@ The screen is titled **Pass & play**, **Two players, one phone**.
 | **Minutes per side** (clock on) | 3, 5, 10, 15 | 10 |
 | **Increment (s)** (clock on) | 0, 2, 5, 10 | 0 |
 
-These aren't remembered between games. Press **Start game**. Games always start from the normal position.
+The options aren't remembered between games. Press **Start game**. Games always start from the normal position.
 
 ### Playing
 
 - Tap or drag to move. A picker appears when a pawn promotes.
-- With **Flip board each move** on, the side to move is always at the bottom. With it off, White stays at the bottom. There's no manual flip.
+- A plate above and below the board shows each player's name, colour, material lead (**+2**) and the pieces they've captured. The side to move has its plate lit, with **to move**.
+- With **Flip board each move** on, the side to move is always at the bottom. With it off, White stays at the bottom. **Flip** in the bar at the bottom turns the board round either way.
+- The move list sits under the board. On a phone it fills the space down to the bar and scrolls.
 - The screen stays awake during play.
-- **↩ Undo** takes back one move. It also works after the game has ended, which reopens it.
+- The bar at the bottom has **Undo** (takes back one move), **Flip** and **End**.
 
 ### The clock
 
-- Two chips show each side's time. The running one is highlighted.
+- Each player's time is on the right of their plate. The running one is highlighted.
 - The increment is added after each move.
 - Under 10 seconds, the chip turns red and the phone sounds and vibrates once per turn.
 - Reaching zero loses the game on time.
@@ -199,12 +204,17 @@ These aren't remembered between games. Press **Start game**. Games always start 
 ### Ending and saving
 
 - The game ends by itself on checkmate, any rules draw, or time. There's no resign or draw-offer button.
-- When it ends, **Review game** saves it to the archive and opens Game Review.
+- When it ends, the title shows the result and the bar is replaced by:
+  - **Review game**: saves it to the archive and opens Game Review.
+  - **Save & close**: saves it and goes back to Home.
+  - **Rematch, colours swapped**: saves it and starts a new game with the names swapped, the same flip setting and the same clock.
+  - **↩ Undo the last move**: reopens the game.
+- Saved games keep the players' names, which Game Review shows.
 
 ### Watch out
 
-- **A finished game is only saved if you press Review game.** Leaving any other way loses it.
-- **End** asks **End this game?** and then discards it, even if the game is already over.
+- **A finished game is only saved by Review game, Save & close or Rematch.** Leaving with ‹ or the back button loses it.
+- **End** (during play) asks **End this game?** and then discards the game.
 - White's clock doesn't start until White's first move.
 - The clock has no pause. It runs on real time, so it keeps going if you switch to Home or close the app.
 - Running out of time always loses, even when the other side couldn't possibly checkmate.
@@ -439,7 +449,7 @@ The screen shows the date and the puzzle's rating, your five hearts, and **🔥 
 1. Play the move you think is best. The other side's replies play automatically, and the prompt says **Keep going, the line continues.**
 2. **A wrong move** costs a heart and isn't played; you try again. A **Coach** strip says what your move would have allowed (a mate, a hanging piece, a fork, losing material) and gives a nudge such as "Look for a move that attacks two things at once." It never gives away the answer.
 3. **💡 Hint (costs a heart)** highlights the piece to move. You can't use it on your last heart.
-4. Solve it: **✓ Solved with N hearts left**. Run out: **Out of hearts. The streak starts again tomorrow.** An arrow then shows the answer, and **Play it** steps through the solution.
+4. Solve it: **✓ Solved with N hearts left**, with a short confetti burst. Run out: **Out of hearts. The streak starts again tomorrow.** An arrow then shows the answer, and **Play it** steps through the solution.
 
 Afterwards, **More puzzles** takes you to rated puzzles.
 
@@ -561,7 +571,7 @@ With the current lessons, the path begins: 1 "Pins: Absolute and Relative", 2 "K
 
 **Every quiz in the lesson must be solved by you, without Show me.** If you press **Finish lesson** with quizzes left, a panel says how many, with **Go to quiz N** or **Leave for now**. Your progress so far is kept either way.
 
-When it's done: **✓ Lesson complete**, the next lesson's title, and **Next lesson ›**.
+When it's done: a short confetti burst, **✓ Lesson complete**, the next lesson's title, and **Next lesson ›**.
 
 ### Watch out
 
@@ -977,7 +987,6 @@ Things this guide describes that look like bugs rather than design. None of them
 |---|---|
 | 2 | The 3000, 3100 and 3200 bots play identically (full Stockfish, 0.9 s a move). Confirmed in `bot.js`. |
 | 2 | The picker's "Starting a new game abandons the current one" warning doesn't show when the game in progress is a Pass & play game, though it still gets replaced. |
-| 3 | **End** on a finished Pass & play game discards it without saving. Only **Review game** saves. |
 | 3 | The Pass & play clock keeps running when you leave the app. |
 | 4 | **Play it out vs a bot** on a non-bot game always uses Mimi (800). `ReviewScreen.jsx` takes the middle of the bot list, which is where the English cast starts. Confirmed. |
 | 11 | Castling rights stay set after the king or rook leaves its square. |

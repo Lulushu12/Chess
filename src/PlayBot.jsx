@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
-import Board, { EvalBar, PIECE_SETS } from "./Board.jsx";
+import Board, { EvalBar } from "./Board.jsx";
+import Captured from "./Captured.jsx";
+import { celebrate } from "./celebrate.js";
 import { TopBar, Toggle, MoveList, useArrowKeys, useGameBackGuard } from "./ui.jsx";
 import { getPersona, personasByLang, LEVELS } from "./personas.js";
 import { getEngine, cpWhite, nullMoveFen } from "./engine.js";
@@ -774,6 +776,7 @@ function BotGame({ store, setStore, nav }) {
     }
     const playerWon = (result === "1-0") === (g.playerColor === "w") && result !== "1/2-1/2";
     sfx(store, result === "1/2-1/2" ? "chat" : playerWon ? "gameEnd" : "lose");
+    if (playerWon) celebrate();
     const endEvent = result === "1/2-1/2" ? "draw" : playerWon ? "i_lose" : "i_win";
     const line = g.muted ? null : pickLine(persona, [endEvent], g.sans.length, cooldowns.current);
     chatGate.current.queued = null;
@@ -1149,24 +1152,6 @@ function BotGame({ store, setStore, nav }) {
       </Sheet>
       {confirmSheet}
     </div>
-  );
-}
-
-// The pieces a player has taken, as small pieces in the chosen set, beside
-// their plate.
-function Captured({ pieces, color, set }) {
-  if (!pieces.length) return null;
-  const svgs = PIECE_SETS[set] || PIECE_SETS.maestro;
-  return (
-    <span className="captured" aria-label={`Captured: ${pieces.length} ${pieces.length === 1 ? "piece" : "pieces"}`}>
-      {pieces.map((t, i) => (
-        <span
-          key={i}
-          className={`cap-pc ${color}` + (pieces[i - 1] === t ? " same" : "")}
-          dangerouslySetInnerHTML={{ __html: svgs[color + t.toUpperCase()] }}
-        />
-      ))}
-    </span>
   );
 }
 

@@ -337,10 +337,11 @@ English.</li>
 whatever you used last, or <strong>Some help</strong> the first time.
 You can change it during the game.</li>
 <li><strong>Pick a bot.</strong> Bots are grouped by rating (800 to
-3200). Each shows its avatar and name, your record against it, and
-<strong>✓ N clean</strong> if you’ve beaten it without help.
-<strong>Recent opponents</strong> at the top lists the last three you
-played. The list opens scrolled to your last opponent’s level.</li>
+3200). Each shows its emoji and name (no two bots in the same language
+share an emoji), your record against it, and <strong>✓ N clean</strong>
+if you’ve beaten it without help. <strong>Recent opponents</strong> at
+the top lists the last three you played. The list opens scrolled to your
+last opponent’s level.</li>
 <li><strong>Tapping a bot starts the game immediately.</strong> There’s
 no confirm step.</li>
 </ol>
@@ -470,7 +471,11 @@ visible.</li>
 <li>Takeback</li>
 <li>Browsing earlier moves and branching</li>
 <li>Premoves</li>
-<li>Game end: Review game, Rematch, New game</li>
+<li>Game end: Review game, Rematch, New game
+<ul>
+<li>Winning a game sets off a short confetti burst over the board (a
+soft glow instead if your device asks for reduced motion).</li>
+</ul></li>
 <li>Live AI banter</li>
 </ul>
 <h1 id="3-pass--play">3. Pass &amp; Play</h1>
@@ -484,6 +489,11 @@ start to finish (sample)</h2>
 <h3 id="setup">Setup</h3>
 <p>The screen is titled <strong>Pass &amp; play</strong>, <strong>Two
 players, one phone</strong>.</p>
+<p><strong>Players:</strong> a name box for White (♙) and one for Black
+(♟), up to 24 characters each. Left empty, they’re just
+<strong>White</strong> and <strong>Black</strong>. They start filled in
+with the names from your last saved Pass &amp; play game. <strong>⇅ Swap
+colours</strong> swaps the two names.</p>
 <table>
 <thead>
 <tr class="header">
@@ -515,22 +525,28 @@ players, one phone</strong>.</p>
 </tr>
 </tbody>
 </table>
-<p>These aren’t remembered between games. Press <strong>Start
+<p>The options aren’t remembered between games. Press <strong>Start
 game</strong>. Games always start from the normal position.</p>
 <h3 id="playing">Playing</h3>
 <ul>
 <li>Tap or drag to move. A picker appears when a pawn promotes.</li>
+<li>A plate above and below the board shows each player’s name, colour,
+material lead (<strong>+2</strong>) and the pieces they’ve captured. The
+side to move has its plate lit, with <strong>to move</strong>.</li>
 <li>With <strong>Flip board each move</strong> on, the side to move is
-always at the bottom. With it off, White stays at the bottom. There’s no
-manual flip.</li>
+always at the bottom. With it off, White stays at the bottom.
+<strong>Flip</strong> in the bar at the bottom turns the board round
+either way.</li>
+<li>The move list sits under the board. On a phone it fills the space
+down to the bar and scrolls.</li>
 <li>The screen stays awake during play.</li>
-<li><strong>↩︎ Undo</strong> takes back one move. It also works after the
-game has ended, which reopens it.</li>
+<li>The bar at the bottom has <strong>Undo</strong> (takes back one
+move), <strong>Flip</strong> and <strong>End</strong>.</li>
 </ul>
 <h3 id="the-clock">The clock</h3>
 <ul>
-<li>Two chips show each side’s time. The running one is
-highlighted.</li>
+<li>Each player’s time is on the right of their plate. The running one
+is highlighted.</li>
 <li>The increment is added after each move.</li>
 <li>Under 10 seconds, the chip turns red and the phone sounds and
 vibrates once per turn.</li>
@@ -540,15 +556,26 @@ vibrates once per turn.</li>
 <ul>
 <li>The game ends by itself on checkmate, any rules draw, or time.
 There’s no resign or draw-offer button.</li>
-<li>When it ends, <strong>Review game</strong> saves it to the archive
-and opens Game Review.</li>
+<li>When it ends, the title shows the result and the bar is replaced by:
+<ul>
+<li><strong>Review game</strong>: saves it to the archive and opens Game
+Review.</li>
+<li><strong>Save &amp; close</strong>: saves it and goes back to
+Home.</li>
+<li><strong>Rematch, colours swapped</strong>: saves it and starts a new
+game with the names swapped, the same flip setting and the same
+clock.</li>
+<li><strong>↩︎ Undo the last move</strong>: reopens the game.</li>
+</ul></li>
+<li>Saved games keep the players’ names, which Game Review shows.</li>
 </ul>
 <h3 id="watch-out-2">Watch out</h3>
 <ul>
-<li><strong>A finished game is only saved if you press Review
-game.</strong> Leaving any other way loses it.</li>
-<li><strong>End</strong> asks <strong>End this game?</strong> and then
-discards it, even if the game is already over.</li>
+<li><strong>A finished game is only saved by Review game, Save &amp;
+close or Rematch.</strong> Leaving with ‹ or the back button loses
+it.</li>
+<li><strong>End</strong> (during play) asks <strong>End this
+game?</strong> and then discards the game.</li>
 <li>White’s clock doesn’t start until White’s first move.</li>
 <li>The clock has no pause. It runs on real time, so it keeps going if
 you switch to Home or close the app.</li>
@@ -952,10 +979,10 @@ nudge such as “Look for a move that attacks two things at once.” It
 never gives away the answer.</li>
 <li><strong>💡 Hint (costs a heart)</strong> highlights the piece to
 move. You can’t use it on your last heart.</li>
-<li>Solve it: <strong>✓ Solved with N hearts left</strong>. Run out:
-<strong>Out of hearts. The streak starts again tomorrow.</strong> An
-arrow then shows the answer, and <strong>Play it</strong> steps through
-the solution.</li>
+<li>Solve it: <strong>✓ Solved with N hearts left</strong>, with a short
+confetti burst. Run out: <strong>Out of hearts. The streak starts again
+tomorrow.</strong> An arrow then shows the answer, and <strong>Play
+it</strong> steps through the solution.</li>
 </ol>
 <p>Afterwards, <strong>More puzzles</strong> takes you to rated
 puzzles.</p>
@@ -1138,8 +1165,9 @@ me.</strong> If you press <strong>Finish lesson</strong> with quizzes
 left, a panel says how many, with <strong>Go to quiz N</strong> or
 <strong>Leave for now</strong>. Your progress so far is kept either
 way.</p>
-<p>When it’s done: <strong>✓ Lesson complete</strong>, the next lesson’s
-title, and <strong>Next lesson ›</strong>.</p>
+<p>When it’s done: a short confetti burst, <strong>✓ Lesson
+complete</strong>, the next lesson’s title, and <strong>Next lesson
+›</strong>.</p>
 <h3 id="watch-out-8">Watch out</h3>
 <ul>
 <li>A quiz you used <strong>Show me</strong> on doesn’t count, even if
@@ -1862,30 +1890,25 @@ it still gets replaced.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td><strong>End</strong> on a finished Pass &amp; play game discards it
-without saving. Only <strong>Review game</strong> saves.</td>
-</tr>
-<tr class="even">
-<td>3</td>
 <td>The Pass &amp; play clock keeps running when you leave the app.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>4</td>
 <td><strong>Play it out vs a bot</strong> on a non-bot game always uses
 Mimi (800). <code>ReviewScreen.jsx</code> takes the middle of the bot
 list, which is where the English cast starts. Confirmed.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>11</td>
 <td>Castling rights stay set after the king or rook leaves its
 square.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>13</td>
 <td>The <strong>played anyway</strong> tile is this week only but isn’t
 labelled that way.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>15</td>
 <td>The box backup’s address check accepts <code>http://</code>, but the
 Android app probably blocks plain-HTTP traffic. Untested.</td>

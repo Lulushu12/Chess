@@ -398,6 +398,9 @@ test.describe("current behaviour", () => {
     await expect(page.locator(".cs-tip")).toBeVisible();
     for (let i = 1; i < moves.length; i += 2) await move(page, moves[i].slice(0, 2), moves[i].slice(2, 4));
     await expect(page.locator(".okmsg")).toHaveText("✓ Solved with 4 hearts left");
+    // a short confetti burst, gone again by itself
+    await expect(page.locator(".celebrate i").first()).toBeAttached();
+    await expect(page.locator(".celebrate")).toHaveCount(0, { timeout: 4000 });
     await expect(page.locator(".dailystreak")).toContainText("1 day");
     await expect(page.locator(`.cal-day.solved.today`)).toHaveCount(1);
     const s = await readStore(page);
@@ -1122,6 +1125,23 @@ test.describe("current behaviour", () => {
     await move(page, "e7", "e5");
     await expect.poll(async () => (await readStore(page)).current?.sans).toEqual(["e4", "e5"]);
     expect((await readStore(page)).current.mode).toBe("pass");
+  });
+
+  test("pass and play names the players, and a finished game can be saved and rematched", async ({ page }) => {
+    await seed(page, null);
+    await open(page);
+    await button(page, /Pass & play/).click();
+    await page.getByLabel("White player's name").fill("Ana");
+    await page.getByLabel("Black player's name").fill("Radu");
+    await button(page, /Start game/).click();
+    await expect(page.locator(".passplate.tomove")).toContainText("Ana");
+    for (const [f, t] of [["f2", "f3"], ["e7", "e5"], ["g2", "g4"], ["d8", "h4"]]) await move(page, f, t);
+    await expect(page.locator(".topbar")).toContainText("0-1");
+    await button(page, /Rematch, colours swapped/).click();
+    const s = await readStore(page);
+    expect(s.games[0]).toMatchObject({ mode: "pass", result: "0-1", players: { w: "Ana", b: "Radu" } });
+    expect(s.current).toMatchObject({ mode: "pass", status: "playing", sans: [], players: { w: "Radu", b: "Ana" } });
+    await expect(page.locator(".passplate.tomove")).toContainText("Radu");
   });
 
   test("the clock opens from Home, starts, and each tap hands the time to the other side", async ({ page }) => {
