@@ -103,7 +103,7 @@ export default function Archive({ store, setStore, nav, view }) {
   };
 
   return (
-    <div className="page">
+    <div className="page listpage">
       <TopBar
         title="Game archive"
         sub={

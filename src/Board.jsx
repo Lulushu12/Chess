@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { winPct } from "./engine.js";
+import { feedbackFor } from "./moveFeedback.js";
+import { moveCue } from "./audio.js";
 
 // Piece sets (SVGs from lichess, credited in src/pieces/LICENSES.md) inlined
 // at build time, fully offline. Folder name = set id: pieces/<set>/<wK…bP>.svg
@@ -306,6 +308,17 @@ export default function Board({
   const [dragTo, setDragTo] = useState(null); // live preview while drawing
   const boardRef = useRef(null);
   const ghostRef = useRef(null);
+
+  // A sound and a light buzz for each move that appears on this board, on
+  // every screen: played moves, replies, and stepping through a game.
+  const shownFen = useRef(fen);
+  useEffect(() => {
+    if (shownFen.current === fen) return;
+    const kinds = feedbackFor(shownFen.current, fen);
+    shownFen.current = fen;
+    const timers = kinds.map((k, i) => setTimeout(() => moveCue(k), i * 240));
+    return () => timers.forEach(clearTimeout);
+  }, [fen]);
   const drag = useRef(null);
   const [dragging, setDragging] = useState(null); // {from, code}
   const touch = useRef(null);
