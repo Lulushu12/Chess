@@ -836,6 +836,7 @@ The app itself is a warm dark brown-grey, and its main buttons have a raised edg
 #### To come
 
 - Game: Sounds, Haptics, Eval bar in casual games, Piece animation speed
+  - With **Sounds** on, every board in the app plays a recorded wooden knock for a move, a heavier one for a capture, two for castling, and a short ping on top for a check or a promotion, including stepping through a game in Game Review and Pro games. Wins and solved puzzles play a chime and losses a low tone. **Haptics** gives a light buzz for each move, stronger for captures and checks. The sounds are CC0 recordings by Kenney.
 - Game review: Time per position
 - Live AI banter (optional)
 - Version and updates

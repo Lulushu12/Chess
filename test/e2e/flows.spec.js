@@ -113,6 +113,20 @@ test.describe("current behaviour", () => {
     await expect(firstLevel.locator(".bm-tag").first()).toBeVisible();
   });
 
+  test("the first tap loads every recorded sound", async ({ page }) => {
+    const loaded = new Set();
+    page.on("response", (r) => {
+      const m = r.url().match(/\/sounds\/([a-z0-9]+)\.mp3$/);
+      if (m && r.ok()) loaded.add(m[1]);
+    });
+    await seed(page, null);
+    await open(page);
+    await button(page, /^Analysis/).click();
+    await expect.poll(() => [...loaded].sort(), { timeout: 15_000 }).toEqual(
+      ["capture", "chat", "check", "move", "move2", "promote", "win", "wrong"]
+    );
+  });
+
   test("a bot game is playable and survives a reload", async ({ page }) => {
     await seed(page, null);
     await open(page);
