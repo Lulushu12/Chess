@@ -18,6 +18,8 @@ import { HELP_PRESETS, DEFAULT_PRESET, HELP_SWITCHES, SWITCH_LABELS, presetFlags
 import Sheet from "./Sheet.jsx";
 import { liveCoachNote, hintIdea, blunderCheck, tacticPrompt } from "./core/coach/live.js";
 import { CLASSIFICATIONS } from "./review.js";
+
+const AUTOHIDE_MS = 4000;
 import { addResult, wdl, cleanWins, assistLabel } from "./records.js";
 import { newBotGame } from "./botGame.js";
 import { Lightbulb, MessageSquare, SlidersHorizontal, Undo2 } from "lucide-react";
@@ -212,6 +214,54 @@ function BotGame({ store, setStore, nav }) {
   const botToMoveRef = useRef(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [threats, setThreats] = useState([]);
+
+  // Auto-hide (Help sheet, remembered in settings): touching the board fades
+  // everything but the board and eval bar; a tap, click or mouse move off the
+  // board, or a key, brings it back for 4 seconds. Panels fade in place, so
+  // the board never moves.
+  const autoHide = !!store.settings.autoHide;
+  const [panelsHidden, setPanelsHidden] = useState(false);
+  const boardRowRef = useRef(null);
+  useEffect(() => {
+    setPanelsHidden(false);
+    if (!autoHide) return;
+    let timer = null;
+    let pressed = false; // a press that began on the board (a drag) until it's released
+    const show = () => {
+      setPanelsHidden(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setPanelsHidden(true), AUTOHIDE_MS);
+    };
+    const onPointer = (e) => {
+      if (boardRowRef.current?.contains(e.target)) {
+        if (e.type === "pointerdown") {
+          pressed = true;
+          clearTimeout(timer);
+          setPanelsHidden(true);
+        }
+        return;
+      }
+      if (pressed) return; // dragging a piece past the board's edge
+      if (e.type === "pointermove" && e.pointerType !== "mouse") return; // a finger dragging isn't "looking away"
+      show();
+    };
+    const release = () => {
+      pressed = false;
+    };
+    document.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("pointermove", onPointer, true);
+    document.addEventListener("pointerup", release, true);
+    document.addEventListener("pointercancel", release, true);
+    document.addEventListener("keydown", show, true);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerup", release, true);
+      document.removeEventListener("pointercancel", release, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("pointermove", onPointer, true);
+      document.removeEventListener("keydown", show, true);
+    };
+  }, [autoHide]);
   const help = helpOf(g, store.settings);
   const helpPreset = presetOf(help);
   const setHelp = (patch) =>
@@ -860,9 +910,12 @@ function BotGame({ store, setStore, nav }) {
   const toggleChat = () =>
     setStore((s) => (s.current && s.current.id === g.id ? { ...s, current: { ...s.current, muted: !s.current.muted } } : s));
   const lastSay = g.muted ? null : g.chat[g.chat.length - 1];
+  // Never hidden: the blunder check (you have to answer it), the end of the
+  // game, and browsing an earlier move.
+  const hideNow = autoHide && panelsHidden && !over && !nudge && viewPly == null;
 
   return (
-    <div className="page gamepage botgame">
+    <div className={"page gamepage botgame" + (autoHide ? " autohide" : "") + (hideNow ? " panels-hidden" : "")}>
       <TopBar
         title={over ? `${g.result} · ${g.reason}` : presetName(helpPreset) === "On my own" ? "Serious game" : "Casual game"}
         sub={opening ? opening.name : `${presetName(helpPreset)}`}
@@ -887,7 +940,7 @@ function BotGame({ store, setStore, nav }) {
         </div>
       )}
 
-      <div className="boardrow">
+      <div className="boardrow" ref={boardRowRef}>
         {help.evalBar && <EvalBar cp={cp} orientation={g.playerColor} />}
         <Board
           fen={checking && viewPly == null ? checking.fen : shownFen}
@@ -1066,6 +1119,18 @@ function BotGame({ store, setStore, nav }) {
           <span>Bot chat</span>
           <Toggle checked={!g.muted} onChange={toggleChat} label="Bot chat" />
         </div>
+        <div className="setrow">
+          <span>Auto-hide panels</span>
+          <Toggle
+            checked={autoHide}
+            onChange={(v) => setStore((s) => ({ ...s, settings: { ...s.settings, autoHide: v } }))}
+            label="Auto-hide panels"
+          />
+        </div>
+        <p className="hint small">
+          Everything but the board fades while you play. Tap outside the board, or move the mouse off it, to bring it
+          back. Kept for every game.
+        </p>
         <div className="sheet-actions">
           <button
             type="button"

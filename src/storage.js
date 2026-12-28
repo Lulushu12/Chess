@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   haptics: true,
   evalBar: true, // default for casual games; serious mode always hides it
   animMs: 200, // piece-slide animation duration; 0 = instant, no animation
+  autoHide: false, // bot games: fade everything but the board while you play (Help sheet)
   reviewMovetime: 400, // ms per position in game review
   ai: { baseUrl: "", apiKey: "", model: "" }, // optional OpenAI-compatible endpoint for live bot banter
   box: { enabled: false, url: "", token: "" }, // one-way backup to your own box (plan item 14); never exported

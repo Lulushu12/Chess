@@ -127,7 +127,7 @@ There's no separate strength slider; the bot's rating is its strength.
 - **Best-move arrow:** a green arrow on your turn shows the engine's move.
 - **Coach:** comments after moves that matter (a grade such as **Mistake**, with **Take it back**), praises good finds, and sometimes prompts you before your move ("There's a forced mate here. Can you find it?").
 
-During the game, **Help** (or the level chip on your side of the board) opens **Help in this game**. There you can switch levels, set each aid separately (a mix shows as **Custom**), mute **Bot chat**, or **Resign**. The top bar reads **Serious game** on **On my own** and **Casual game** otherwise.
+During the game, **Help** (or the level chip on your side of the board) opens **Help in this game**. There you can switch levels, set each aid separately (a mix shows as **Custom**), mute **Bot chat**, turn on **Auto-hide panels**, or **Resign**. The top bar reads **Serious game** on **On my own** and **Casual game** otherwise.
 
 ### Clean and assisted games
 
@@ -150,6 +150,7 @@ A game is **clean** only if it was played on **On my own** from start to finish 
 #### To come
 
 - The game screen: plates, eval bar, move list, chat
+  - **Auto-hide panels** (Help sheet, off by default, kept for every game): touching the board fades everything except the board and eval bar. Tap outside the board, move the mouse off it, or press a key to bring it all back; it fades again after 4 seconds, or as soon as you touch the board. The board never moves or resizes. The blunder check, the end of the game and browsing an earlier move always stay visible.
 - Hint and Show move
 - Takeback
 - Browsing earlier moves and branching
