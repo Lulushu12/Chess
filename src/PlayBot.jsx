@@ -378,8 +378,6 @@ function BotGame({ store, setStore, nav }) {
       setPremove(null);
       return;
     }
-    sfx(store, mv.captured ? "capture" : "move");
-    buzz(store, mv.captured ? 25 : 12);
     noteMove(mv.san);
     applyMove(mv.san, g.sans.length, { premove: null });
     lastMoveStart.current = Date.now();
@@ -509,8 +507,6 @@ function BotGame({ store, setStore, nav }) {
         return;
       }
       // different move: stash the abandoned continuation as a branch
-      sfx(store, mv.captured ? "capture" : "move");
-      buzz(store, mv.captured ? 25 : 12);
       setStore((s) => {
         const c = s.current;
         if (!c || c.id !== g.id || c.status !== "playing") return s;
@@ -546,8 +542,6 @@ function BotGame({ store, setStore, nav }) {
   };
 
   const playNow = (mv) => {
-    sfx(store, mv.captured ? "capture" : "move");
-    buzz(store, mv.captured ? 25 : 12);
     noteMove(mv.san);
     applyMove(mv.san, g.sans.length);
     lastMoveStart.current = Date.now();
@@ -673,7 +667,6 @@ function BotGame({ store, setStore, nav }) {
           const test = new Chess(liveFen);
           const mv = test.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
           if (mv) {
-            sfx(store, mv.captured ? "capture" : "move");
             applyMove(mv.san, thinkLen);
           }
         })

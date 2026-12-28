@@ -164,8 +164,6 @@ function Game({ store, setStore, nav }) {
     const test = new Chess(chess.fen());
     const mv = test.move({ from, to, promotion: promotion || "q" });
     if (!mv) return;
-    sfx(store, mv.captured ? "capture" : "move");
-    buzz(store, 12);
     setStore((s) => {
       const c = s.current;
       if (!c || c.id !== g.id || c.status !== "playing") return s;
