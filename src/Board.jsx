@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { winPct } from "./engine.js";
 import { feedbackFor } from "./moveFeedback.js";
 import { moveCue } from "./audio.js";
+import { applyPremoves, piecesOf } from "./core/premove.js";
 
 // Piece sets (SVGs from lichess, credited in src/pieces/LICENSES.md) inlined
 // at build time, fully offline. Folder name = set id: pieces/<set>/<wK…bP>.svg
@@ -135,23 +136,6 @@ function squareName(fileIdx, rankIdx) {
 }
 
 // Parse the piece-placement field of a FEN into { e4: "wP", ... }.
-function fenToMap(fen) {
-  const map = {};
-  const rows = fen.split(" ")[0].split("/");
-  for (let r = 0; r < 8; r++) {
-    let f = 0;
-    for (const ch of rows[r]) {
-      if (/\d/.test(ch)) f += parseInt(ch, 10);
-      else {
-        const color = ch === ch.toUpperCase() ? "w" : "b";
-        map[squareName(f, 7 - r)] = color + ch.toUpperCase();
-        f++;
-      }
-    }
-  }
-  return map;
-}
-
 // Distance between two squares in board units, for matching moved pieces.
 function sqDist(a, b) {
   return Math.hypot(FILES.indexOf(a[0]) - FILES.indexOf(b[0]), parseInt(a[1], 10) - parseInt(b[1], 10));
@@ -298,7 +282,8 @@ export default function Board({
   animMs = 200,
   premoveDests,
   onPremove,
-  premove,
+  premoves, // queued moves, drawn as if already played
+  premoveColor,
 }) {
   const colorsArrow = { ...DEFAULT_ARROW_COLORS, ...(arrowColors || {}) };
   const [selected, setSelected] = useState(null);
@@ -323,14 +308,20 @@ export default function Board({
   const [dragging, setDragging] = useState(null); // {from, code}
   const touch = useRef(null);
   const suppressClick = useRef(false);
-  const pieces = useMemo(() => fenToMap(fen), [fen]);
+  const queued = premoves?.length ? premoves.map((m) => m.from + m.to).join() : "";
+  const pieces = useMemo(
+    () => applyPremoves(piecesOf(fen), premoves, premoveColor),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fen, queued, premoveColor]
+  );
+  const layout = fen + queued;
   // Stable-identity piece list, reconciled whenever the FEN changes (ref
   // mutation during render is the derived-state pattern: idempotent per fen).
   const keyCounter = useRef(0);
   const animRef = useRef(null);
   if (animRef.current === null) {
     animRef.current = {
-      fen,
+      layout,
       list: Object.entries(pieces).map(([sq, code]) => ({
         key: "p" + keyCounter.current++,
         code,
@@ -339,8 +330,8 @@ export default function Board({
         dead: false,
       })),
     };
-  } else if (animRef.current.fen !== fen) {
-    animRef.current = { fen, list: diffPieces(animRef.current.list, pieces, keyCounter) };
+  } else if (animRef.current.layout !== layout) {
+    animRef.current = { layout, list: diffPieces(animRef.current.list, pieces, keyCounter) };
   }
   const animPieces = animRef.current.list;
   const colors = BOARD_THEMES[theme] || BOARD_THEMES.brown;
@@ -351,9 +342,14 @@ export default function Board({
   const moveDests = dests || (isPre ? premoveDests : null);
   const targets = selected && moveDests ? moveDests.get(selected) || [] : [];
 
+  const selectedCode = useRef(null);
+  if (selected && !selectedCode.current) selectedCode.current = pieces[selected];
+  if (!selected) selectedCode.current = null;
   useEffect(() => {
     setShapes([]);
-    setSelected(null);
+    // While premoving, the bot's move arriving mustn't drop the piece in hand.
+    setSelected((s) => (s && onPremove && pieces[s] === selectedCode.current ? s : null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen]);
 
   const commit = (from, to) => {
@@ -377,7 +373,9 @@ export default function Board({
       setSelected(null);
       return;
     }
-    if (isPre && premove && !moveDests.has(sq)) onPremove(null);
+    // a tap away from everything drops the queue; the first one only lets go
+    // of the piece in hand
+    if (isPre && queued && !selected && !moveDests.has(sq)) onPremove(null);
     setSelected(moveDests.has(sq) && sq !== selected ? sq : null);
   };
 
@@ -589,7 +587,7 @@ export default function Board({
               (isLast ? " last" : "") +
               (sq === selected ? " sel" : "") +
               (sq === checkSquare ? " check" : "") +
-              (premove && (premove.from === sq || premove.to === sq) ? " premove" : "");
+              (queued && premoves.some((m) => m.from === sq || m.to === sq) ? " premove" : "");
             return (
               <div
                 key={sq}
@@ -598,7 +596,10 @@ export default function Board({
                 style={{ gridColumn: col + 1, gridRow: row + 1 }}
                 onClick={() => tap(sq)}
                 onMouseDown={(e) => {
-                  if (e.button === 2) {
+                  if (e.button === 2 && queued && onPremove) {
+                    setSelected(null);
+                    onPremove(null);
+                  } else if (e.button === 2) {
                     setDrawFrom(sq);
                     setDragTo(sq);
                   }

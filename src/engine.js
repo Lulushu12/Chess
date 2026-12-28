@@ -11,6 +11,20 @@ const ENGINE_URL = import.meta.env.BASE_URL + "engine/stockfish-nnue-16-single.j
 // background: a long Game Review can be left to finish on its own. On Android
 // the system may still freeze or kill the app; there is no foreground service.
 
+// Stockfish only looks at its clock (and at "stop") every ~1000 positions. With
+// a forced mate on the board each depth is a handful of positions, so it used
+// to crawl far past its time, and a proven mate has nothing left to find.
+const OVERTIME_MS = 40;
+
+/** True once a search has a mate it can't improve on. */
+export function mateSettled(info, limited = false) {
+  if (info.mate == null) return false;
+  if (info.mate === 1) return true;
+  // A weakened engine picks its move at a depth set by its level (up to 20).
+  if (limited) return info.depth >= 22;
+  return info.depth >= 2 * Math.abs(info.mate) + 6;
+}
+
 export class Engine {
   /**
    * @param {object}  opts
@@ -90,13 +104,26 @@ export class Engine {
       this.currentTag = tag;
       return new Promise((resolve) => {
           const lines = new Array(multipv).fill(null);
+          const timed = !depth && !nodes;
+          let overtime = null;
+          let stopped = false;
+          const stop = () => {
+            if (stopped) return;
+            stopped = true;
+            this.send("stop");
+          };
           const onLine = (raw) => {
             if (raw.startsWith("info ") && raw.includes(" pv ")) {
               const info = parseInfo(raw);
               if (info && info.multipv >= 1 && info.multipv <= multipv)
                 lines[info.multipv - 1] = info;
+              // Counted from the first result: the very first search also
+              // waits for the neural net to load.
+              if (timed && !overtime) overtime = setTimeout(stop, movetime + OVERTIME_MS);
+              if (timed && info && multipv === 1 && mateSettled(info, elo != null)) stop();
             } else if (raw.startsWith("bestmove")) {
               this.listeners.delete(onLine);
+              clearTimeout(overtime);
               const bestmove = raw.split(" ")[1];
               resolve({ bestmove, lines: lines.filter(Boolean) });
             }
@@ -112,7 +139,7 @@ export class Engine {
           this.send("setoption name Skill Level value " + (skill != null ? skill : 20));
           this.send("position fen " + fen);
           if (depth) this.send("go depth " + depth);
-          else if (nodes) this.send("go nodes " + nodes);
+          else if (nodes) this.send("go nodes " + nodes + " depth 20"); // the depth only ever bites in tiny forced endings
           else this.send("go movetime " + movetime);
       });
     });

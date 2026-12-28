@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import Board, { EvalBar } from "./Board.jsx";
 import Captured from "./Captured.jsx";
+import { applyPremoves, piecesOf, premoveDests as premoveTargets } from "./core/premove.js";
 import { celebrate } from "./celebrate.js";
 import { TopBar, Toggle, MoveList, useArrowKeys, useGameBackGuard } from "./ui.jsx";
 import { getPersona, personasByLang, LEVELS } from "./personas.js";
@@ -22,6 +23,9 @@ import { liveCoachNote, hintIdea, blunderCheck, tacticPrompt } from "./core/coac
 import { CLASSIFICATIONS } from "./review.js";
 
 const AUTOHIDE_MS = 4000;
+// How long the bot's move is on the board before a premove answers it.
+const PREMOVE_MS = 100;
+const NO_PREMOVES = [];
 import { addResult, wdl, cleanWins, assistLabel } from "./records.js";
 import { newBotGame } from "./botGame.js";
 import { Lightbulb, MessageSquare, SlidersHorizontal, Undo2 } from "lucide-react";
@@ -342,51 +346,70 @@ function BotGame({ store, setStore, nav }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewPly, shownFen, help.evalBar, engine]);
 
+  // Moves queued while the bot thinks. They play one per turn, as soon as it's
+  // your turn; the first that isn't legal by then drops the rest.
+  const premoves = useMemo(
+    () => (g.status !== "playing" ? [] : g.premoves || (g.premove ? [g.premove] : [])),
+    [g.premoves, g.premove, g.status]
+  );
+
   // Legal moves for the player — from the live position, or from a past
   // position being previewed (playing there branches the game).
   const dests = useMemo(() => {
     if (g.status !== "playing") return null;
     const c = viewPly == null ? chess : new Chess(shownFen);
     if (c.turn() !== g.playerColor) return null;
+    if (viewPly == null && premoves.length) return null; // the queue plays first
     return legalDests(c);
-  }, [chess, shownFen, viewPly, g.status, g.playerColor]);
+  }, [chess, shownFen, viewPly, g.status, g.playerColor, premoves]);
 
+  const premoveBase = checking ? checking.fen : liveFen;
   const premoveDests = useMemo(() => {
-    if (g.status !== "playing" || viewPly != null || chess.turn() !== botColor) return null;
-    try {
-      const c = new Chess(nullMoveFen(liveFen));
-      return legalDests(c);
-    } catch {
-      return null;
-    }
-  }, [chess, liveFen, viewPly, g.status, botColor]);
+    if (g.status !== "playing" || viewPly != null || nudge) return null;
+    if (premoveBase.split(" ")[1] !== botColor && !premoves.length) return null;
+    const board = applyPremoves(piecesOf(premoveBase), premoves, g.playerColor);
+    return premoveTargets(board, g.playerColor, premoveBase.split(" ")[2], premoves);
+  }, [premoveBase, premoves, viewPly, nudge, g.status, g.playerColor, botColor]);
 
-  const setPremove = (from, to, promotion) =>
-    setStore((s) =>
-      s.current && s.current.id === g.id
-        ? { ...s, current: { ...s.current, premove: from ? { from, to, promotion: promotion || null } : null } }
-        : s
-    );
+  const clearPremoves = () =>
+    setStore((s) => (s.current?.id === g.id ? { ...s, current: { ...s.current, premoves: [], premove: null } } : s));
+  // Board calls this with a move to queue it, or with null to drop the queue.
+  const onPremove = (from, to, promotion) => {
+    if (!from) return clearPremoves();
+    setStore((s) => {
+      const c = s.current;
+      if (!c || c.id !== g.id || c.status !== "playing") return s;
+      const queue = c.premoves || (c.premove ? [c.premove] : []);
+      return { ...s, current: { ...c, premoves: [...queue, { from, to, promotion: promotion || null }], premove: null } };
+    });
+  };
 
+  // A beat after the bot's move, so you see and hear it land first.
   useEffect(() => {
-    const pm = g.premove;
-    if (!pm || g.status !== "playing" || chess.turn() !== g.playerColor) return;
-    if (g.cps.length < g.sans.length + 1) return;
-    let mv = null;
-    try {
-      mv = new Chess(liveFen).move({ from: pm.from, to: pm.to, promotion: pm.promotion || "q" });
-    } catch {
-      mv = null;
+    if (!premoves.length || !playerTurn || checking) return undefined;
+    if (nudge) {
+      clearPremoves(); // the move they were built on is being reconsidered
+      return undefined;
     }
-    if (!mv) {
-      setPremove(null);
-      return;
-    }
-    noteMove(mv.san);
-    applyMove(mv.san, g.sans.length, { premove: null });
-    lastMoveStart.current = Date.now();
+    const timer = setTimeout(() => {
+      const [pm, ...rest] = premoves;
+      let mv = null;
+      try {
+        mv = new Chess(liveFen).move({ from: pm.from, to: pm.to, promotion: pm.promotion || "q" });
+      } catch {
+        mv = null;
+      }
+      if (!mv) {
+        clearPremoves();
+        return;
+      }
+      noteMove(mv.san, true);
+      applyMove(mv.san, g.sans.length, { premoves: rest, premove: null });
+      lastMoveStart.current = Date.now();
+    }, PREMOVE_MS);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [g.premove, g.sans.length, g.cps.length, g.status]);
+  }, [premoves, g.sans.length, g.status, checking, nudge]);
 
   // Arrow keys: left/right step through the game.
   useArrowKeys(
@@ -451,7 +474,8 @@ function BotGame({ store, setStore, nav }) {
 
   // Remember your move so the coach can judge it once the engine has read
   // the new position. Called just before the move is applied.
-  const noteMove = (san) => {
+  const noteMove = (san, premoved = false) => {
+    engine.cancel("play-coach"); // a read of a move you've already moved on from
     coachSeq.current += 1;
     setCoachNote(null);
     const ply = g.sans.length;
@@ -468,6 +492,7 @@ function BotGame({ store, setStore, nav }) {
       bestUci: known?.bestUci || null,
       bestPv: known?.pv || null,
       cpBefore: known ? known.cp : null,
+      premoved,
     };
   };
 
@@ -486,13 +511,18 @@ function BotGame({ store, setStore, nav }) {
       finish(p.cpBefore, p.bestUci, p.bestPv);
       return;
     }
-    // You moved before the engine had read the position: read it now.
-    engine
-      .analyze(p.fenBefore, { movetime: 300, tag: "play-coach" })
-      .then((r) => {
-        if (r.lines[0]) finish(cpWhite(r.lines[0], p.fenBefore.split(" ")[1]), r.lines[0].move, r.lines[0].pv);
-      })
-      .catch(() => {});
+    // You moved before the engine had read the position: read it now. After a
+    // premove, let the bot's own search go first so it answers sooner.
+    const read = () =>
+      p.seq === coachSeq.current &&
+      engine
+        .analyze(p.fenBefore, { movetime: 300, tag: "play-coach" })
+        .then((r) => {
+          if (r.lines[0]) finish(cpWhite(r.lines[0], p.fenBefore.split(" ")[1]), r.lines[0].move, r.lines[0].pv);
+        })
+        .catch(() => {});
+    if (p.premoved) setTimeout(read, 50);
+    else read();
   }
 
   // ---- player's move (live, or from a preview → branch) ----
@@ -522,7 +552,7 @@ function BotGame({ store, setStore, nav }) {
             ...c,
             sans: [...c.sans.slice(0, base), mv.san],
             cps: c.cps.slice(0, base + 1),
-            premove: null,
+            premoves: [],
             branches: branches.slice(0, 8),
           },
         };
@@ -618,7 +648,7 @@ function BotGame({ store, setStore, nav }) {
           ...c,
           sans: b.sans,
           cps: cps.length ? cps : [0],
-          premove: null,
+          premoves: [],
           status: "playing",
           result: null,
           branches: branches.slice(0, 8),
@@ -647,7 +677,7 @@ function BotGame({ store, setStore, nav }) {
     if (g.cps.length <= len && len > 0) {
       let cancelled = false;
       engine
-        .analyze(liveFen, { movetime: 400 })
+        .analyze(liveFen, { movetime: 400, tag: "play-eval" })
         .then((r) => {
           if (cancelled || !r.lines[0]) return;
           const cp = cpWhite(r.lines[0], chess.turn());
@@ -659,6 +689,9 @@ function BotGame({ store, setStore, nav }) {
         .catch(() => {});
       return () => {
         cancelled = true;
+        // moved on already (a premove, or a fast reply): don't make the bot
+        // wait behind a read nobody needs
+        engine.cancel("play-eval");
       };
     }
 
@@ -845,7 +878,7 @@ function BotGame({ store, setStore, nav }) {
     while (n > 0 && n % 2 !== parity) n = n - 1;
     setStore((s) =>
       s.current && s.current.id === g.id
-        ? { ...s, current: { ...s.current, sans: s.current.sans.slice(0, n), cps: s.current.cps.slice(0, n + 1), premove: null } }
+        ? { ...s, current: { ...s.current, sans: s.current.sans.slice(0, n), cps: s.current.cps.slice(0, n + 1), premoves: [] } }
         : s
     );
     markAssist("takeback");
@@ -949,9 +982,10 @@ function BotGame({ store, setStore, nav }) {
           checkSquare={checkSquare}
           dests={!over && !checking ? dests : null}
           onMove={onMove}
-          premoveDests={!over ? premoveDests : null}
-          onPremove={setPremove}
-          premove={g.premove || null}
+          premoveDests={premoveDests}
+          onPremove={onPremove}
+          premoves={viewPly == null ? premoves : NO_PREMOVES}
+          premoveColor={g.playerColor}
           arrow={viewPly == null ? (hintNow?.step === 2 ? [hintNow.from, hintNow.to] : suggestArrow) : null}
           highlightSquares={nudge && viewPly == null ? nudge.squares : hintNow?.step === 1 ? [hintNow.from] : null}
           threats={viewPly == null ? threats : []}

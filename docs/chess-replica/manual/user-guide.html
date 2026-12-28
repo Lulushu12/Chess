@@ -471,7 +471,21 @@ visible.</li>
 <li>Hint and Show move</li>
 <li>Takeback</li>
 <li>Browsing earlier moves and branching</li>
-<li>Premoves</li>
+<li>Premoves
+<ul>
+<li>While the bot is thinking (or the blunder check is running), move as
+usual to queue a move. Queue as many as you like: each piece is drawn
+where it will land, on tinted squares, and the next premove starts from
+there.</li>
+<li>One plays per turn, about a tenth of a second after the bot’s move.
+If one isn’t legal by then, it and the rest are dropped.</li>
+<li>You can premove a capture on a square that’s still empty, past enemy
+pieces, or a recapture on your own piece when the bot could take it.
+Pawns promote to a queen.</li>
+<li>To drop the queue, tap an empty square with nothing selected, or
+right-click the board. Taking back, or a blunder-check warning, also
+drops it. Premoves themselves skip the blunder check.</li>
+</ul></li>
 <li>Game end: Review game, Rematch, New game
 <ul>
 <li>Winning a game sets off a short confetti burst over the board (a
