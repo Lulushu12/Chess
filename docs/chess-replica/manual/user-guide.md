@@ -804,7 +804,7 @@ Removing the font you're using switches back to Sora.
 ### Board theme and piece style
 
 - **Board theme:** 34 boards, plain or textured (wood, speckle, linen, marble). The default is **Walnut**.
-- **Piece style:** 33 sets. The default is **Merida**. Many come in families (Staunton, Outline, Pebble, Slim, Blade, Prism, Letter, Orbit) whose variants share names with board themes, so a matching pair is easy to find.
+- **Piece style:** 14 hand-drawn sets from lichess: **Maestro** (the default), Merida, Classic (lichess), Fresca, Cardinal, Staunty, Tatiana, Gioco, California, Chessnut, Fantasy, Celtic, Papercut and Kosal. Their authors are credited under **Version and updates**.
 
 ### Board colours and coordinates
 
@@ -820,7 +820,7 @@ A small preview updates as you go.
 
 **Engine / best move** (green), **Your drawn plans** (orange) and **Opponent threats** (red). **Reset arrow colors** restores all three.
 
-Until December 2026 the defaults were Lichess's own, **Brown (lichess)** and **Classic (lichess)**. If you were still on both, the app moved you to Walnut and Merida once; any other choice was left alone, and you can pick Brown and Classic again.
+Until December 2026 the defaults were Lichess's own, **Brown (lichess)** and **Classic (lichess)**. If you were still on both, the app moved you to Walnut and Maestro once; any other choice was left alone, and you can pick Brown and Classic again. The 30 generated piece sets the app used to offer (Staunton, Outline, Pebble, Slim, Blade, Prism, Letter and Orbit) were replaced by the hand-drawn ones; if you used one, you were moved to Maestro.
 
 The app itself is a warm dark brown-grey, and its main buttons have a raised edge that presses down when tapped.
 
