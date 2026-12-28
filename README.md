@@ -40,4 +40,5 @@ maintenance scripts, and `docs/chess-replica/` the design and plan documents.
 
 - Engine: Stockfish 16 NNUE, GPLv3 (`public/engine/LICENSE-GPL3.txt`)
 - Pieces: 14 sets from lichess, authors and licences in `src/pieces/LICENSES.md`
+- Sounds: Kenney, CC0 (`public/sounds/LICENSE-kenney-*.txt`)
 - Openings: lichess-org/chess-openings

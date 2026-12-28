@@ -444,7 +444,6 @@ function LessonRunner({ lesson, store, setStore, nav }) {
     if (!mv) return;
     const accepted = [step.quiz.answer, ...(step.quiz.also || [])];
     if (accepted.includes(mv.san)) {
-      sfx(store, mv.captured ? "capture" : "move");
       buzz(store, 18);
       // found it yourself: the quiz counts toward completing the lesson
       if (!showAnswer) {

@@ -136,7 +136,6 @@ export default function Drill({ store, setStore, nav, view }) {
         const opts = legalBook(sans, meta);
         if (opts.length) move = weightedPick(opts).move;
       }
-      sfx(store, "move");
       setSans((s) => [...s, move]);
     }, 450);
     return () => clearTimeout(timer.current);
@@ -161,7 +160,6 @@ export default function Drill({ store, setStore, nav, view }) {
     const mv = toSan(chess.fen(), from, to, promotion);
     if (!mv) return;
     if (mv.san === expected) {
-      sfx(store, mv.captured ? "capture" : "move");
       setStepMiss(0);
       setNote("");
       setSans((s) => [...s, mv.san]);
