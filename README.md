@@ -39,5 +39,5 @@ maintenance scripts, and `docs/chess-replica/` the design and plan documents.
 ## Credits
 
 - Engine: Stockfish 16 NNUE, GPLv3 (`public/engine/LICENSE-GPL3.txt`)
-- Pieces: cburnett (lichess)
+- Pieces: 14 sets from lichess, authors and licences in `src/pieces/LICENSES.md`
 - Openings: lichess-org/chess-openings

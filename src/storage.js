@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS = {
   theme: "walnut", // board theme id
   accent: "teal", // app colour, see appearance.js
   displayFont: "sora", // headings and big numbers: "sora" | "system" | "custom:<id>"
-  pieces: "merida", // piece set id
+  pieces: "maestro", // piece set id
   // board/coordinate overrides; null = the theme's (or app's) own default
   boardCustom: { light: null, dark: null, coordColor: null, coordFont: null },
   arrowColors: { hint: "#15803d", plan: "#e58f2a", threat: "#d02a2a" },
@@ -98,15 +98,29 @@ export function capStore(s, protectedIds = []) {
   return { ...s, games, capHits: (s.capHits || 0) + pruned };
 }
 
-// Store version 2 (December 2026): until then the defaults were Lichess's
-// own, the Brown board and cburnett pieces. A store saved by version 1 that
-// is still on both never chose them, so it moves once to the new defaults.
-// Any other choice is kept, and choosing Brown and cburnett later sticks.
+// The 30 generated piece sets removed in store version 3.
+const REMOVED_PIECE_SETS = /^(blade|letter|orbit|outline|pebble|prism|slim|staunton)-/;
+
+// Looks nobody chose move to the current defaults once; any other choice is
+// kept, and picking an old default again later sticks.
+// - Version 2 (December 2026): the defaults were Lichess's own, the Brown
+//   board and cburnett pieces. A store still on both moves to the new ones.
+// - Version 3: version 2 gave out Walnut and Merida; that pair moves to
+//   Maestro pieces. The generated piece sets are gone, so a store on one of
+//   them moves to Maestro too.
 function migrate(s, from) {
-  if (from >= 2 || !isObj(s)) return s;
-  const settings = isObj(s.settings) ? s.settings : {};
-  const untouched = (settings.theme ?? "brown") === "brown" && (settings.pieces ?? "cburnett") === "cburnett";
-  return untouched ? { ...s, settings: { ...settings, theme: "walnut", pieces: "merida" } } : s;
+  if (from >= 3 || !isObj(s)) return s;
+  const settings = isObj(s.settings) ? { ...s.settings } : {};
+  if (from < 2) {
+    if ((settings.theme ?? "brown") === "brown" && (settings.pieces ?? "cburnett") === "cburnett") {
+      settings.theme = "walnut";
+      settings.pieces = "maestro";
+    }
+  } else if (settings.theme === "walnut" && settings.pieces === "merida") {
+    settings.pieces = "maestro";
+  }
+  if (REMOVED_PIECE_SETS.test(settings.pieces || "")) settings.pieces = "maestro";
+  return { ...s, settings };
 }
 
 function normalize(s) {
@@ -151,7 +165,7 @@ function normalize(s) {
   return capStore(out);
 }
 
-const baseStore = createStore({ key: STORAGE_KEY, version: 2, defaults: freshStore, migrate, normalize });
+const baseStore = createStore({ key: STORAGE_KEY, version: 3, defaults: freshStore, migrate, normalize });
 
 function readKey(storage, key) {
   try {

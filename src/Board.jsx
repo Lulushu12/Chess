@@ -1,54 +1,59 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { winPct } from "./engine.js";
 
-// Piece sets (SVGs from lichess, see README attribution) inlined at build
-// time — fully offline. Folder name = set id: pieces/<set>/<wK…bP>.svg
+// Piece sets (SVGs from lichess, credited in src/pieces/LICENSES.md) inlined
+// at build time, fully offline. Folder name = set id: pieces/<set>/<wK…bP>.svg
 const pieceModules = import.meta.glob("./pieces/*/*.svg", {
   query: "?raw",
   import: "default",
   eager: true,
 });
+
+/**
+ * Piece SVGs are inlined into the page, where their internal ids (gradients,
+ * clip paths) and <style> class names become global: two pieces using the
+ * same "a" or ".st1" would paint each other. Prefix them with the set and
+ * piece so every piece keeps its own.
+ */
+export function scopeSvg(svg, prefix) {
+  const ids = new Set([...svg.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  let out = svg;
+  if (ids.size) {
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const alt = [...ids].sort((a, b) => b.length - a.length).map(esc).join("|");
+    out = out
+      .replace(new RegExp(`\\bid="(${alt})"`, "g"), (_, id) => `id="${prefix}-${id}"`)
+      .replace(new RegExp(`url\\(\\s*#(${alt})\\s*\\)`, "g"), (_, id) => `url(#${prefix}-${id})`)
+      .replace(new RegExp(`(href=")#(${alt})"`, "g"), (_, a, id) => `${a}#${prefix}-${id}"`);
+  }
+  out = out
+    .replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, (_, attrs, css) =>
+      `<style${attrs}>${css.replace(/\.(-?[A-Za-z_][\w-]*)/g, `.${prefix}-$1`).replace(/#(-?[A-Za-z_][\w-]*)(?=[^;{}]*\{)/g, (m, id) => (ids.has(id) ? `#${prefix}-${id}` : m))}</style>`)
+    .replace(/\bclass="([^"]+)"/g, (_, cls) => `class="${cls.trim().split(/\s+/).map((c) => `${prefix}-${c}`).join(" ")}"`);
+  return out;
+}
+
 export const PIECE_SETS = {};
 for (const [path, svg] of Object.entries(pieceModules)) {
   const m = path.match(/\.\/pieces\/([^/]+)\/([wb][KQRBNP])\.svg$/);
   if (!m) continue;
-  (PIECE_SETS[m[1]] = PIECE_SETS[m[1]] || {})[m[2]] = svg;
+  (PIECE_SETS[m[1]] = PIECE_SETS[m[1]] || {})[m[2]] = scopeSvg(svg, `pc-${m[1]}-${m[2]}`);
 }
 export const PIECE_SET_NAMES = {
-  cburnett: "Classic (lichess)",
+  maestro: "Maestro",
   merida: "Merida",
+  cburnett: "Classic (lichess)",
+  fresca: "Fresca",
+  cardinal: "Cardinal",
+  staunty: "Staunty",
+  tatiana: "Tatiana",
+  gioco: "Gioco",
+  california: "California",
+  chessnut: "Chessnut",
+  fantasy: "Fantasy",
+  celtic: "Celtic",
+  papercut: "Papercut",
   kosal: "Kosal",
-  // generated designer sets — see scripts/gen-piece-sets.mjs
-  "staunton-classic": "Staunton Classic",
-  "staunton-walnut": "Staunton Walnut",
-  "staunton-obsidian": "Staunton Obsidian",
-  "staunton-midnight": "Staunton Midnight",
-  "outline-ink": "Outline Ink",
-  "outline-copper": "Outline Copper",
-  "outline-frost": "Outline Frost",
-  "outline-forest": "Outline Forest",
-  "pebble-classic": "Pebble Classic",
-  "pebble-rose": "Pebble Rose",
-  "pebble-mint": "Pebble Mint",
-  "pebble-honey": "Pebble Honey",
-  "slim-marble": "Slim Marble",
-  "slim-slate": "Slim Slate",
-  "slim-crimson": "Slim Crimson",
-  "slim-lime": "Slim Lime",
-  "blade-obsidian": "Blade Obsidian",
-  "blade-midnight": "Blade Midnight",
-  "blade-crimson": "Blade Crimson",
-  "blade-storm": "Blade Storm",
-  "prism-classic": "Prism Classic",
-  "prism-forest": "Prism Forest",
-  "prism-frost": "Prism Frost",
-  "prism-plum": "Prism Plum",
-  "letter-classic": "Letter Classic",
-  "letter-walnut": "Letter Walnut",
-  "letter-slate": "Letter Slate",
-  "orbit-classic": "Orbit Classic",
-  "orbit-teal": "Orbit Teal",
-  "orbit-rose": "Orbit Rose",
 };
 
 // Square textures: tileable SVG patterns in translucent black/white, so they
@@ -285,7 +290,7 @@ export default function Board({
   // per-user overrides: {light, dark, coordColor, coordFont} — null/absent
   // fields fall back to the theme (colors) or the app look (coordinates)
   custom,
-  pieceSet = "merida",
+  pieceSet = "maestro",
   arrowColors,
   needsPromotion,
   animMs = 200,
@@ -326,7 +331,7 @@ export default function Board({
   }
   const animPieces = animRef.current.list;
   const colors = BOARD_THEMES[theme] || BOARD_THEMES.brown;
-  const svgs = PIECE_SETS[pieceSet] || PIECE_SETS.cburnett;
+  const svgs = PIECE_SETS[pieceSet] || PIECE_SETS.maestro;
   const ranks = orientation === "w" ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
   const files = orientation === "w" ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
   const isPre = !dests && !!premoveDests && !!onPremove;

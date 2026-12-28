@@ -6,7 +6,7 @@ import { PIECE_SETS, BOARD_THEMES } from "./Board.jsx";
 export default function MiniBoard({ fen, orientation = "w", lastMove = null, settings = {}, size = 96, label }) {
   const colors = BOARD_THEMES[settings.theme] || BOARD_THEMES.walnut;
   const custom = settings.boardCustom || {};
-  const svgs = PIECE_SETS[settings.pieces] || PIECE_SETS.merida;
+  const svgs = PIECE_SETS[settings.pieces] || PIECE_SETS.maestro;
   const squares = useMemo(() => {
     const rows = String(fen || "").split(" ")[0].split("/");
     const grid = rows.map((r) => {

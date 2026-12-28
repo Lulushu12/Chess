@@ -93,7 +93,7 @@ export default function PositionEditor({ store, setStore, nav }) {
   const [pasteErr, setPasteErr] = useState("");
 
   const theme = BOARD_THEMES[store.settings.theme] || BOARD_THEMES.brown;
-  const svgs = PIECE_SETS[store.settings.pieces] || PIECE_SETS.cburnett;
+  const svgs = PIECE_SETS[store.settings.pieces] || PIECE_SETS.maestro;
 
   const fen = useMemo(() => fenFromBoard(board, turn, castling, "-"), [board, turn, castling]);
   const issues = useMemo(() => problems(board, fen), [board, fen]);

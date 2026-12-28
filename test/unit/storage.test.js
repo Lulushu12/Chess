@@ -11,7 +11,7 @@ describe("loading the store", () => {
     expect(s.settings).toEqual(DEFAULT_SETTINGS);
     expect(s.games).toEqual([]);
     expect(s.puzzleRating).toEqual({ r: 1200, n: 0, history: [] });
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
   });
 
   it("fills missing settings, drops broken games and bad reviews", () => {
@@ -26,7 +26,7 @@ describe("loading the store", () => {
     );
     const s = chessStore.load();
     expect(s.settings.theme).toBe("walnut");
-    expect(s.settings.pieces).toBe("merida");
+    expect(s.settings.pieces).toBe("maestro");
     expect(s.settings.ai).toEqual({ baseUrl: "", apiKey: "", model: "m" });
     expect(s.games.map((g) => g.id)).toEqual(["g1"]);
     expect(s.games[0].review).toBeNull();
@@ -99,17 +99,28 @@ describe("the one-time move off the old Lichess look", () => {
     return chessStore.load().settings;
   };
 
-  it("moves a store still on both old defaults to Walnut and Merida", () => {
-    expect(load({ theme: "brown", pieces: "cburnett" })).toMatchObject({ theme: "walnut", pieces: "merida" });
-    expect(load({})).toMatchObject({ theme: "walnut", pieces: "merida" });
+  it("moves a store still on both old defaults to Walnut and Maestro", () => {
+    expect(load({ theme: "brown", pieces: "cburnett" })).toMatchObject({ theme: "walnut", pieces: "maestro" });
+    expect(load({})).toMatchObject({ theme: "walnut", pieces: "maestro" });
   });
 
   it("keeps any look someone chose", () => {
     expect(load({ theme: "ocean", pieces: "cburnett" })).toMatchObject({ theme: "ocean", pieces: "cburnett" });
-    expect(load({ theme: "brown", pieces: "pebble-rose" })).toMatchObject({ theme: "brown", pieces: "pebble-rose" });
+    expect(load({ theme: "brown", pieces: "kosal" })).toMatchObject({ theme: "brown", pieces: "kosal" });
   });
 
   it("runs once: Brown and cburnett picked later stay", () => {
     expect(load({ theme: "brown", pieces: "cburnett" }, 2)).toMatchObject({ theme: "brown", pieces: "cburnett" });
+    expect(load({ theme: "walnut", pieces: "merida" }, 3)).toMatchObject({ theme: "walnut", pieces: "merida" });
+  });
+
+  it("moves the Walnut and Merida pair version 2 gave out to Maestro", () => {
+    expect(load({ theme: "walnut", pieces: "merida" }, 2)).toMatchObject({ theme: "walnut", pieces: "maestro" });
+    expect(load({ theme: "honey", pieces: "merida" }, 2)).toMatchObject({ theme: "honey", pieces: "merida" });
+  });
+
+  it("moves a removed generated piece set to Maestro, keeping the board", () => {
+    expect(load({ theme: "ocean", pieces: "pebble-rose" })).toMatchObject({ theme: "ocean", pieces: "maestro" });
+    expect(load({ theme: "honey", pieces: "staunton-walnut" }, 2)).toMatchObject({ theme: "honey", pieces: "maestro" });
   });
 });

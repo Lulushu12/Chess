@@ -31,7 +31,7 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
   const themeDef = BOARD_THEMES[store.settings.theme] || BOARD_THEMES.brown;
   const bc = store.settings.boardCustom || {};
   const setBc = (patch) => set({ boardCustom: { ...bc, ...patch } });
-  const previewPieces = PIECE_SETS[store.settings.pieces] || PIECE_SETS.cburnett;
+  const previewPieces = PIECE_SETS[store.settings.pieces] || PIECE_SETS.maestro;
   const setAi = (patch) =>
     setStore((s) => ({ ...s, settings: { ...s.settings, ai: { ...s.settings.ai, ...patch } } }));
 
@@ -62,7 +62,7 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
 
         <h2>Piece style</h2>
         <div className="themerow">
-          {Object.keys(PIECE_SETS).map((id) => (
+          {Object.keys(PIECE_SET_NAMES).filter((id) => PIECE_SETS[id]).map((id) => (
             <button
               key={id}
               className={"pieceswatch" + (store.settings.pieces === id ? " sel" : "")}
@@ -297,8 +297,9 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
         </p>
 
         <p className="hint small footernote">
-          Engine: Stockfish 16 NNUE (single-threaded WASM, GPLv3). Piece sets: cburnett, Merida
-          and Kosal (lichess); the others are generated for this app. Openings: lichess-org/chess-openings (CC0). Everything runs on-device.
+          Engine: Stockfish 16 NNUE (single-threaded WASM, GPLv3). Piece sets from lichess,
+          by sadsnake1, Jerry S., Alexis Luengas, Maurizio Monge, Nikolay Anzarov, Colin M.L.
+          Burnett and Armando Hernandez Marroquin (licences in src/pieces/LICENSES.md). Openings: lichess-org/chess-openings (CC0). Everything runs on-device.
         </p>
       </details>
     </div>
