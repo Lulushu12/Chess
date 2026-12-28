@@ -96,6 +96,8 @@ Reach it from the **Play bots** tile, the Home card's **Play again** or **Resume
 
 Starting a game happens on the **Choose your opponent** screen.
 
+The three settings (**Bots speak**, **You play**, **Help**) are pinned under the title, so they stay in view while you scroll through the bots. On a phone they're packed into two rows without their labels; the labels show on wider screens. The line describing the help level sits above the bot list and scrolls away.
+
 ### Step by step
 
 1. **Bots speak:** choose **Română** or **English**. The default is Română. This switches which 75 bots you see and the language they chat in. The coach always speaks English.
