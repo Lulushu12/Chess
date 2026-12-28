@@ -414,10 +414,10 @@ a forced mate here. Can you find it?”).</li>
 <p>During the game, <strong>Help</strong> (or the level chip on your
 side of the board) opens <strong>Help in this game</strong>. There you
 can switch levels, set each aid separately (a mix shows as
-<strong>Custom</strong>), mute <strong>Bot chat</strong>, or
-<strong>Resign</strong>. The top bar reads <strong>Serious game</strong>
-on <strong>On my own</strong> and <strong>Casual game</strong>
-otherwise.</p>
+<strong>Custom</strong>), mute <strong>Bot chat</strong>, turn on
+<strong>Auto-hide panels</strong>, or <strong>Resign</strong>. The top
+bar reads <strong>Serious game</strong> on <strong>On my own</strong>
+and <strong>Casual game</strong> otherwise.</p>
 <h3 id="clean-and-assisted-games">Clean and assisted games</h3>
 <p>Every bot game is recorded as clean or assisted, and your record
 against each bot keeps both.</p>
@@ -453,7 +453,16 @@ game?</strong>.</li>
 <code>core/coach/live.js</code>, <code>core/threats.js</code>.</p>
 <h4 id="to-come-1">To come</h4>
 <ul>
-<li>The game screen: plates, eval bar, move list, chat</li>
+<li>The game screen: plates, eval bar, move list, chat
+<ul>
+<li><strong>Auto-hide panels</strong> (Help sheet, off by default, kept
+for every game): touching the board fades everything except the board
+and eval bar. Tap outside the board, move the mouse off it, or press a
+key to bring it all back; it fades again after 4 seconds, or as soon as
+you touch the board. The board never moves or resizes. The blunder
+check, the end of the game and browsing an earlier move always stay
+visible.</li>
+</ul></li>
 <li>Hint and Show move</li>
 <li>Takeback</li>
 <li>Browsing earlier moves and branching</li>

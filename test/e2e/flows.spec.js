@@ -40,6 +40,41 @@ test.describe("current behaviour", () => {
     }
   });
 
+  test("auto-hide fades everything but the board while you play, and brings it back off the board", async ({ page }) => {
+    const current = {
+      id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+      sans: ["e4", "e5"], chat: [], cps: [0, 0, 0], status: "playing", result: null, createdAt: 1,
+      help: { evalBar: true, threats: false, check: false, suggest: false, coach: false },
+    };
+    await seed(page, { current });
+    await open(page);
+    await button(page, /Resume game/).click();
+    const bar = page.locator(".actionbar");
+    await expect(bar).toBeVisible();
+
+    // off by default; switched on in the Help sheet and remembered
+    await page.locator(".board").click({ position: { x: 5, y: 5 } });
+    await expect(bar).toBeVisible();
+    await bar.getByRole("button", { name: "Help" }).click();
+    await page.getByRole("switch", { name: "Auto-hide panels" }).click();
+    expect((await readStore(page)).settings.autoHide).toBe(true);
+    await page.keyboard.press("Escape");
+
+    // touching the board hides all but the board and eval bar
+    await page.locator(".board").click({ position: { x: 5, y: 5 } });
+    await expect(bar).toBeHidden();
+    await expect(page.locator(".topbar")).toBeHidden();
+    await expect(page.locator(".plate").first()).toBeHidden();
+    await expect(page.locator(".board")).toBeVisible();
+    await expect(page.locator(".evalbar")).toBeVisible();
+
+    // a tap off the board brings it back, and it fades again after 4 seconds
+    const vp = page.viewportSize();
+    await page.mouse.click(vp.width / 2, vp.height - 40);
+    await expect(bar).toBeVisible();
+    await expect(bar).toBeHidden({ timeout: 6_000 });
+  });
+
   test("a bot game is playable and survives a reload", async ({ page }) => {
     await seed(page, null);
     await open(page);
