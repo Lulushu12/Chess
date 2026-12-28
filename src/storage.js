@@ -5,10 +5,10 @@ export const STORAGE_KEY = "chess-v1";
 export const GAME_CAP = 50;
 
 export const DEFAULT_SETTINGS = {
-  theme: "brown", // board theme id
+  theme: "walnut", // board theme id
   accent: "teal", // app colour, see appearance.js
   displayFont: "sora", // headings and big numbers: "sora" | "system" | "custom:<id>"
-  pieces: "cburnett", // piece set id
+  pieces: "merida", // piece set id
   // board/coordinate overrides; null = the theme's (or app's) own default
   boardCustom: { light: null, dark: null, coordColor: null, coordFont: null },
   arrowColors: { hint: "#15803d", plan: "#e58f2a", threat: "#d02a2a" },
@@ -98,6 +98,17 @@ export function capStore(s, protectedIds = []) {
   return { ...s, games, capHits: (s.capHits || 0) + pruned };
 }
 
+// Store version 2 (December 2026): until then the defaults were Lichess's
+// own, the Brown board and cburnett pieces. A store saved by version 1 that
+// is still on both never chose them, so it moves once to the new defaults.
+// Any other choice is kept, and choosing Brown and cburnett later sticks.
+function migrate(s, from) {
+  if (from >= 2 || !isObj(s)) return s;
+  const settings = isObj(s.settings) ? s.settings : {};
+  const untouched = (settings.theme ?? "brown") === "brown" && (settings.pieces ?? "cburnett") === "cburnett";
+  return untouched ? { ...s, settings: { ...settings, theme: "walnut", pieces: "merida" } } : s;
+}
+
 function normalize(s) {
   const fresh = freshStore();
   const settings = isObj(s.settings) ? s.settings : {};
@@ -140,7 +151,7 @@ function normalize(s) {
   return capStore(out);
 }
 
-const baseStore = createStore({ key: STORAGE_KEY, version: 1, defaults: freshStore, normalize });
+const baseStore = createStore({ key: STORAGE_KEY, version: 2, defaults: freshStore, migrate, normalize });
 
 function readKey(storage, key) {
   try {

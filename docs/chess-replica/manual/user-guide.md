@@ -803,8 +803,8 @@ Removing the font you're using switches back to Sora.
 
 ### Board theme and piece style
 
-- **Board theme:** 34 boards, plain or textured (wood, speckle, linen, marble). The default is **Brown (lichess)**.
-- **Piece style:** 33 sets. The default is **Classic (lichess)**. Many come in families (Staunton, Outline, Pebble, Slim, Blade, Prism, Letter, Orbit) whose variants share names with board themes, so a matching pair is easy to find.
+- **Board theme:** 34 boards, plain or textured (wood, speckle, linen, marble). The default is **Walnut**.
+- **Piece style:** 33 sets. The default is **Merida**. Many come in families (Staunton, Outline, Pebble, Slim, Blade, Prism, Letter, Orbit) whose variants share names with board themes, so a matching pair is easy to find.
 
 ### Board colours and coordinates
 
@@ -819,6 +819,10 @@ A small preview updates as you go.
 ### Arrow colours
 
 **Engine / best move** (green), **Your drawn plans** (orange) and **Opponent threats** (red). **Reset arrow colors** restores all three.
+
+Until December 2026 the defaults were Lichess's own, **Brown (lichess)** and **Classic (lichess)**. If you were still on both, the app moved you to Walnut and Merida once; any other choice was left alone, and you can pick Brown and Classic again.
+
+The app itself is a warm dark brown-grey, and its main buttons have a raised edge that presses down when tapped.
 
 ### Watch out
 
