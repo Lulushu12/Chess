@@ -40,6 +40,27 @@ test.describe("current behaviour", () => {
     }
   });
 
+  test("the bot picker keeps its settings pinned while you scroll the bots", async ({ page }) => {
+    // last played a 2000 bot: the picker opens at that level, just below the settings
+    await seed(page, { games: [{ id: "g1", date: 1, mode: "bot", personaId: "ro-2000-1", playerColor: "w", sans: ["e4"], result: "1-0", review: null }] });
+    await open(page);
+    await button(page, /Play bots/).click();
+    const head = page.locator(".pickhead");
+    const level = page.locator(".levelhead", { hasText: /^2000$/ });
+    await expect(level).toBeInViewport();
+    const headBox = await head.boundingBox();
+    const levelBox = await level.boundingBox();
+    expect(levelBox.y).toBeGreaterThanOrEqual(headBox.y + headBox.height - 1); // not hidden under it
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.getByRole("radio", { name: "Black", exact: true })).toBeInViewport();
+    await page.getByRole("radio", { name: "Black", exact: true }).click();
+    await page.getByRole("radio", { name: "On my own" }).click();
+    await page.locator(".botmini").last().click();
+    await expect.poll(async () => (await readStore(page)).current?.playerColor).toBe("b");
+    expect((await readStore(page)).settings.helpPreset).toBe("own");
+  });
+
   test("a bot game is playable and survives a reload", async ({ page }) => {
     await seed(page, null);
     await open(page);
@@ -507,7 +528,7 @@ test.describe("current behaviour", () => {
     await button(page, /^Load$/).click();
     await button(page, /Play from here/).click();
     await expect(page.locator(".topbar")).toContainText("From: your analysis");
-    await expect(page.getByRole("button", { name: "Black", exact: true })).toHaveClass(/sel/);
+    await expect(page.getByRole("radio", { name: "Black", exact: true })).toHaveAttribute("aria-checked", "true");
     await page.locator(".botmini").first().click();
     await expect.poll(async () => (await readStore(page)).current?.startFen).toBe(fen);
     expect((await readStore(page)).current.playerColor).toBe("b");
