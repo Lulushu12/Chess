@@ -75,7 +75,7 @@ export function PuzzleHome({ store, nav }) {
   const bests = store.puzzleBests || {};
 
   return (
-    <div className="page">
+    <div className="page listpage">
       <TopBar title="Puzzles" sub={`Your puzzle rating: ${rating.r}${rating.n < 10 ? " (provisional)" : ""}`} onBack={() => nav("home")} />
 
       <button className="card lessonrow dailycard" onClick={() => nav("puzzles", { set: "daily" })}>

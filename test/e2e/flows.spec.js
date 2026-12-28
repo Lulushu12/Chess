@@ -96,6 +96,23 @@ test.describe("current behaviour", () => {
     expect((await readStore(page)).settings.helpPreset).toBe("own");
   });
 
+  test("on a wide screen Home has two columns and the bot picker shows taglines", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await seed(page, null);
+    await open(page);
+    const main = await page.locator(".homemain").boundingBox();
+    const side = await page.locator(".homeside").boundingBox();
+    expect(side.x).toBeGreaterThan(main.x + main.width - 1); // side by side
+    expect(Math.abs(side.y - main.y)).toBeLessThan(40);
+    await button(page, /Play bots/).click();
+    const firstLevel = page.locator(".levelblock").filter({ has: page.locator(".levelhead", { hasText: /^800$/ }) });
+    const cards = firstLevel.locator(".botmini");
+    await expect(cards).toHaveCount(3);
+    const boxes = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
+    expect(boxes[2].x + boxes[2].width).toBeGreaterThan(900); // three cards fill the row
+    await expect(firstLevel.locator(".bm-tag").first()).toBeVisible();
+  });
+
   test("the first tap loads every recorded sound", async ({ page }) => {
     const loaded = new Set();
     page.on("response", (r) => {

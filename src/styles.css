@@ -2320,10 +2320,24 @@ button.lessonrow {
   width: 16px;
   height: 16px;
 }
-@media (min-width: 900px) {
+/* Home on wide screens: the big card and tiles on the left, Everything else
+   on the right (audit finding 3). */
+@media (min-width: 1000px) {
   .homepage {
-    max-width: 720px;
+    max-width: 1120px;
     margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .homepage > .apptitle,
+  .homepage > .footernote,
+  .homepage > .storagebanner-wrap {
+    grid-column: 1 / -1;
+  }
+  .homeside .homesection {
+    margin-top: 10px;
   }
 }
 /* Game end and records (plan item 10) */
@@ -2881,4 +2895,87 @@ button.cal-day:hover {
 :root {
   --fs-xs: 13px;
   --fs-sm: 15px;
+}
+
+/* ---- desktop (December 2026 audit, findings 3, 4 and 11) ---- */
+.bm-tag {
+  display: none;
+}
+@media (min-width: 1000px) {
+  /* Lists that used to stretch one row across the whole page become a
+     two-column grid of cards; titles, headings and notes span both. */
+  .listpage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    align-items: start;
+    align-content: start;
+  }
+  .listpage > .topbar,
+  .listpage > h2,
+  .listpage > p,
+  .listpage > .warn,
+  .listpage > .hint,
+  .listpage > .chips,
+  .listpage > .btnrow,
+  .listpage > .hero,
+  .listpage > .levelsplit,
+  .listpage > .pathlink,
+  .listpage > .homesection,
+  .listpage > .storagebanner-wrap {
+    grid-column: 1 / -1;
+  }
+  .listpage > .pathlink {
+    justify-self: start;
+  }
+  /* Bigger type where the page has the room: the small print was 12px. */
+  :root {
+    --fs-xs: 14px;
+    --fs-sm: 16px;
+  }
+  .hint.small {
+    font-size: 15px;
+  }
+  .ht-sub,
+  .lr-sum,
+  .rc-sub,
+  .plate-sub {
+    font-size: 15px;
+  }
+  /* Bot picker: each level has three bots, so three big cards, with the
+     tagline that phones have no room for. */
+  .botgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .botmini {
+    padding: 16px 12px;
+    gap: 6px;
+  }
+  .bm-avatar {
+    font-size: 36px;
+  }
+  .bm-name {
+    font-size: 16px;
+  }
+  .bm-rec {
+    font-size: 13px;
+  }
+  .bm-tag {
+    display: block;
+    font-size: 13.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.35;
+  }
+}
+/* Board screens on big windows: the side column scales up so it holds its
+   own next to the board instead of 12-14px text under a 830px board. */
+@media (orientation: landscape) and (min-width: 1200px) and (min-height: 760px) {
+  .page.gamepage > :not(.boardrow):not(.topbar) {
+    zoom: 1.25;
+  }
+  .gamepage .movelist {
+    max-height: 38vh;
+  }
 }

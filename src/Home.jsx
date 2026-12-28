@@ -53,6 +53,7 @@ export default function Home({ store, setStore, nav }) {
         Chess<span>.</span>
       </h1>
 
+      <div className="homemain">
       {cur ? <ResumeHero cur={cur} store={store} nav={nav} /> : last ? <AgainHero game={last} store={store} onPlay={playAgain} /> : (
         <button type="button" className="card hero herofirst" onClick={() => nav("play", { pick: true })}>
           <div className="hero-k">Welcome</div>
@@ -114,6 +115,8 @@ export default function Home({ store, setStore, nav }) {
         </button>
       </div>
 
+      </div>
+      <div className="homeside">
       <div className="homesection">Everything else</div>
       <div className="card homelist">
         {[
@@ -137,6 +140,8 @@ export default function Home({ store, setStore, nav }) {
             <ChevronRight aria-hidden="true" className="chev" />
           </button>
         ))}
+      </div>
+
       </div>
 
       <p className="hint small footernote">
