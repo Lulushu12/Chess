@@ -145,7 +145,7 @@ function LessonHome({ store, nav }) {
   });
 
   return (
-    <div className="page">
+    <div className="page listpage">
       <TopBar
         title="Lessons"
         sub={`${done}/${LESSONS.length} completed`}

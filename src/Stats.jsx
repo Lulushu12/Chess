@@ -167,7 +167,7 @@ export default function Stats({ store, nav }) {
   const modeLabels = { bot: "vs bots", import: "imported", pass: "pass & play", engine: "engine matches", analysis: "analysis" };
 
   return (
-    <div className="page">
+    <div className="page listpage">
       <TopBar title="Stats" sub={`${store.games.length} games in the archive`} onBack={() => nav("home")} />
 
       {store.games.length === 0 && (

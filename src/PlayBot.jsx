@@ -138,6 +138,7 @@ function BotPicker({ store, setStore, nav, view }) {
                 <button key={p.id} className="botmini" title={p.tagline} onClick={() => start(p)}>
                   <span className="bm-avatar">{p.avatar}</span>
                   <span className="bm-name">{p.name}</span>
+                  {p.tagline && <span className="bm-tag">{p.tagline}</span>}
                   <span className="bm-rec">
                     {p.elo}
                     {rec ? ` · ${wdl(rec)}` : ""}
@@ -165,6 +166,7 @@ function BotPicker({ store, setStore, nav, view }) {
                   <button key={p.id} className="botmini" title={p.tagline} onClick={() => start(p)}>
                     <span className="bm-avatar">{p.avatar}</span>
                     <span className="bm-name">{p.name}</span>
+                  {p.tagline && <span className="bm-tag">{p.tagline}</span>}
                     {rec && <span className="bm-rec">{wdl(rec)}</span>}
                     {cleanWins(rec) > 0 && <CleanMark n={cleanWins(rec)} />}
                   </button>
