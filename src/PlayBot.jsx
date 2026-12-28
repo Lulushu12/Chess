@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
-import Board, { EvalBar } from "./Board.jsx";
+import Board, { EvalBar, PIECE_SETS } from "./Board.jsx";
 import { TopBar, Toggle, MoveList, useArrowKeys, useGameBackGuard } from "./ui.jsx";
 import { getPersona, personasByLang, LEVELS } from "./personas.js";
 import { getEngine, cpWhite, nullMoveFen } from "./engine.js";
@@ -12,7 +12,7 @@ import { ENGINE_LOADING } from "./platform.js";
 import { useConfirm } from "@shared/ui.jsx";
 import { useWakeLock } from "@shared/useWakeLock.js";
 import { emitEvent } from "@shared/bridge.js";
-import { legalDests, promotionCheck, startPly, materialBalance } from "./core/position.js";
+import { legalDests, promotionCheck, startPly, materialBalance, capturedPieces } from "./core/position.js";
 import { threatsFromProbe } from "./core/threats.js";
 import { HELP_PRESETS, DEFAULT_PRESET, HELP_SWITCHES, SWITCH_LABELS, presetFlags, presetOf, presetName, helpOf, isSerious } from "./helpLevels.js";
 import Sheet from "./Sheet.jsx";
@@ -897,6 +897,7 @@ function BotGame({ store, setStore, nav }) {
   );
   const balance = materialBalance(shownFen);
   const myAhead = g.playerColor === "w" ? balance : -balance;
+  const lost = capturedPieces(shownFen);
 
   // Live position's eval normally; the viewed position's while browsing —
   // stored game eval as the instant placeholder until the fresh search lands.
@@ -932,6 +933,7 @@ function BotGame({ store, setStore, nav }) {
             {persona.elo} · bot{myAhead < 0 ? ` · +${-myAhead}` : ""}
           </div>
         </div>
+        <Captured pieces={lost[g.playerColor]} color={g.playerColor} set={store.settings.pieces} />
         {!playerTurn && g.status === "playing" && <span className="thinking">thinking…</span>}
       </div>
       {!g.muted && (
@@ -973,6 +975,7 @@ function BotGame({ store, setStore, nav }) {
             {myAhead > 0 ? ` · +${myAhead}` : myAhead === 0 ? " · even material" : ""}
           </div>
         </div>
+        <Captured pieces={lost[botColor]} color={botColor} set={store.settings.pieces} />
         <button type="button" className="plate-chip" onClick={() => setHelpOpen(true)}>
           {presetName(helpPreset)}
         </button>
@@ -1146,6 +1149,24 @@ function BotGame({ store, setStore, nav }) {
       </Sheet>
       {confirmSheet}
     </div>
+  );
+}
+
+// The pieces a player has taken, as small pieces in the chosen set, beside
+// their plate.
+function Captured({ pieces, color, set }) {
+  if (!pieces.length) return null;
+  const svgs = PIECE_SETS[set] || PIECE_SETS.maestro;
+  return (
+    <span className="captured" aria-label={`Captured: ${pieces.length} ${pieces.length === 1 ? "piece" : "pieces"}`}>
+      {pieces.map((t, i) => (
+        <span
+          key={i}
+          className={`cap-pc ${color}` + (pieces[i - 1] === t ? " same" : "")}
+          dangerouslySetInnerHTML={{ __html: svgs[color + t.toUpperCase()] }}
+        />
+      ))}
+    </span>
   );
 }
 

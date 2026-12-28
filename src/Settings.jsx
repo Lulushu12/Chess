@@ -43,7 +43,9 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
 
       <details className="setgroup" open>
         <summary>Board and pieces</summary>
-        <h2>Board theme</h2>
+        <h2>
+          Board theme <span className="swatchname">{BOARD_THEMES[store.settings.theme]?.name || store.settings.theme}</span>
+        </h2>
         <div className="themerow">
           {Object.entries(BOARD_THEMES).map(([id, t]) => (
             <button
@@ -51,6 +53,8 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
               className={"themeswatch" + (store.settings.theme === id ? " sel" : "")}
               onClick={() => set({ theme: id })}
               title={t.name}
+              aria-label={t.name}
+              aria-pressed={store.settings.theme === id}
             >
               <span style={{ background: t.light }} />
               <span style={{ background: t.dark }} />
@@ -60,7 +64,9 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
           ))}
         </div>
 
-        <h2>Piece style</h2>
+        <h2>
+          Piece style <span className="swatchname">{PIECE_SET_NAMES[store.settings.pieces] || store.settings.pieces}</span>
+        </h2>
         <div className="themerow">
           {Object.keys(PIECE_SET_NAMES).filter((id) => PIECE_SETS[id]).map((id) => (
             <button
@@ -68,6 +74,8 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
               className={"pieceswatch" + (store.settings.pieces === id ? " sel" : "")}
               onClick={() => set({ pieces: id })}
               title={PIECE_SET_NAMES[id] || id}
+              aria-label={PIECE_SET_NAMES[id] || id}
+              aria-pressed={store.settings.pieces === id}
               dangerouslySetInnerHTML={{ __html: PIECE_SETS[id].wN }}
             />
           ))}

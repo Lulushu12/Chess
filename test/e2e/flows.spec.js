@@ -40,6 +40,25 @@ test.describe("current behaviour", () => {
     }
   });
 
+  test("plates show captured pieces, and Home offers rated puzzles when nothing is due", async ({ page }) => {
+    const current = {
+      id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+      // White took a pawn and a bishop; Black took a pawn and a knight.
+      sans: ["e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6", "Nf3", "Bg4", "Be2", "Bxf3", "Bxf3"],
+      chat: [], cps: [], status: "playing", result: null, createdAt: 1,
+      help: { evalBar: false, threats: false, check: false, suggest: false, coach: false },
+    };
+    await seed(page, { current });
+    await open(page);
+    await expect(button(page, /Rated puzzles/)).toBeVisible();
+    await expect(button(page, /Due for review/)).toHaveCount(0);
+    await button(page, /Resume game/).click();
+    const plates = page.locator(".plate");
+    await expect(plates.first().locator(".cap-pc")).toHaveCount(2);
+    await expect(plates.last().locator(".cap-pc")).toHaveCount(2);
+    await expect(plates.first().locator(".cap-pc svg")).toHaveCount(2);
+  });
+
   test("auto-hide fades everything but the board while you play, and brings it back off the board", async ({ page }) => {
     const current = {
       id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
@@ -558,6 +577,7 @@ test.describe("current behaviour", () => {
     await seed(page, null);
     await open(page);
     await button(page, /Analysis/).click();
+    await button(page, /^More…$/).click();
     await button(page, /Paste FEN\/PGN/).click();
     await page.locator("textarea").first().fill(fen);
     await button(page, /^Load$/).click();
@@ -721,6 +741,7 @@ test.describe("current behaviour", () => {
     await button(page, /Start review/).click();
     await page.locator(".movelist .mlmove").first().click();
     await expect(page.locator(".coachline")).toContainText("e4");
+    await button(page, /^More…$/).click();
     await button(page, /Show the best line/).click();
     await expect(page.locator(".previewbar")).toContainText("e4");
     // the board steps from the position before a3: a pawn on e4, none on a3
@@ -798,6 +819,7 @@ test.describe("current behaviour", () => {
     await button(page, /Start review/).click();
     await page.locator(".movelist .mlmove").nth(2).click();
     await expect(page.locator(".coachline")).toContainText("Qh4#");
+    await button(page, /^More…$/).click();
     await button(page, /Show the reply/).click();
     await expect(page.locator(".previewbar")).toContainText("Qh4#");
   });
@@ -839,10 +861,13 @@ test.describe("current behaviour", () => {
     await expect(page.locator(".acc-val").first()).toBeVisible({ timeout: 90_000 });
     await button(page, /Start review/).click();
     await page.locator(".movelist .mlmove").nth(2).click(); // 2.g4??, allowing mate
+    await button(page, /^More…$/).click();
     await button(page, /Play it out vs a bot/).click();
     await expect(page.getByText(/Replace your game in progress/)).toBeVisible();
     await button(page, /^Cancel$/).click();
     expect((await readStore(page)).current.id).toBe("cur");
+
+    await button(page, /^More…$/).click();
 
     await button(page, /Play it out vs a bot/).click();
     await button(page, /Start new game/).click();
@@ -960,6 +985,7 @@ test.describe("current behaviour", () => {
     await seed(page, null);
     await open(page);
     await button(page, /Analysis/).click();
+    await button(page, /^More…$/).click();
     await button(page, /Paste FEN\/PGN/).click();
     await page.locator("textarea").first().fill("1. d4 d5 2. c4 *");
     await button(page, /^Load$/).click();
@@ -973,6 +999,7 @@ test.describe("current behaviour", () => {
     await seed(page, null);
     await open(page);
     await button(page, /Analysis/).click();
+    await button(page, /^More…$/).click();
     await button(page, /Paste FEN\/PGN/).click();
     await page
       .locator("textarea")
@@ -1010,6 +1037,7 @@ test.describe("current behaviour", () => {
     await expect(threat).toHaveCount(0);
 
     // Black to move after 1.e4 e5 2.Bc4 Nc6 3.Qh5: White threatens Qxf7 mate.
+    await button(page, /^More…$/).click();
     await button(page, /Paste FEN\/PGN/).click();
     await page.locator("textarea").first().fill("r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3");
     await button(page, /^Load$/).click();
