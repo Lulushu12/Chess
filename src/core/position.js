@@ -86,6 +86,25 @@ export function pvToSans(fen, pv) {
 
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 /** White's material minus Black's, in pawns. */
+// The pieces each side has lost, worth most first, counted against a full
+// set. A promotion shows up as a lost pawn; an extra promoted piece is not
+// "lost" and is skipped. { w: ["q","p"], b: [] } means White lost those.
+const FULL_SET = { q: 1, r: 2, b: 2, n: 2, p: 8 };
+export function capturedPieces(fen) {
+  const have = { w: {}, b: {} };
+  for (const ch of String(fen).split(" ")[0]) {
+    const t = ch.toLowerCase();
+    if (!(t in FULL_SET)) continue;
+    const side = ch === t ? "b" : "w";
+    have[side][t] = (have[side][t] || 0) + 1;
+  }
+  const out = { w: [], b: [] };
+  for (const side of ["w", "b"])
+    for (const t of Object.keys(FULL_SET))
+      for (let i = have[side][t] || 0; i < FULL_SET[t]; i++) out[side].push(t);
+  return out;
+}
+
 export function materialBalance(fen) {
   let sum = 0;
   for (const ch of String(fen).split(" ")[0]) {

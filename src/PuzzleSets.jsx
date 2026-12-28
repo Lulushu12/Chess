@@ -88,12 +88,14 @@ export function PuzzleHome({ store, nav }) {
         </div>
       </button>
 
-      <button className={"card lessonrow duerow" + (due ? " hot" : "")} disabled={!due} onClick={() => nav("puzzles", { set: "due" })}>
-        <div className="lr-main">
-          <div className="lr-title"><Repeat aria-hidden="true" />Due today: {due}</div>
-          <div className="lr-sum">{due ? "Puzzles you missed, back for another try" : "Missed puzzles come back here on a schedule"}</div>
-        </div>
-      </button>
+      {due > 0 && (
+        <button className="card lessonrow duerow hot" onClick={() => nav("puzzles", { set: "due" })}>
+          <div className="lr-main">
+            <div className="lr-title"><Repeat aria-hidden="true" />Due today: {due}</div>
+            <div className="lr-sum">Puzzles you missed, back for another try</div>
+          </div>
+        </button>
+      )}
 
       <button className="card lessonrow" onClick={() => nav("puzzles", { set: "mix" })}>
         <div className="lr-main">

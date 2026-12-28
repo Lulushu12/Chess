@@ -9,6 +9,7 @@ import { ENGINE_LOADING } from "./platform.js";
 import { useToast } from "@shared/ui.jsx";
 import { gamePgn, pgnFilename, copyToClipboard } from "./pgn.js";
 import ExportSheet from "./ExportSheet.jsx";
+import Sheet from "./Sheet.jsx";
 import { legalDests, promotionCheck, pvToSans } from "./core/position.js";
 import { classifyDrop } from "./core/classify.js";
 import { threatsFromProbe } from "./core/threats.js";
@@ -20,6 +21,7 @@ import { newId } from "./storage.js";
 export default function Analysis({ store, setStore, nav, view }) {
   const toast = useToast();
   const [exporting, setExporting] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const engine = getEngine();
   // Opening a saved analysis (plan item 12) restores it; saving again updates it.
   const saved = useMemo(
@@ -247,11 +249,34 @@ export default function Analysis({ store, setStore, nav, view }) {
     }
   };
 
+  const save = () => {
+    const id = savedId || newId();
+    const name = opening?.name || (startFen ? "From a set-up position" : "Analysis");
+    setStore((s) => saveAnalysis(s, { id, name, startFen, sans, orientation }, () => id).store);
+    setSavedId(id);
+    toast(savedId ? "Analysis updated" : "Saved. It's in the archive under Analyses.");
+  };
+
+  const reset = () => {
+    const prev = { sans, startFen, branches };
+    setSans([]);
+    setStartFen(null);
+    setViewPly(null);
+    setBranches([]);
+    if (prev.sans.length || prev.startFen)
+      toast.undo("Board reset", () => {
+        setSans(prev.sans);
+        setStartFen(prev.startFen);
+        setBranches(prev.branches);
+        setViewPly(null);
+      });
+  };
+
   return (
     <div className="page gamepage">
       <TopBar
         title="Analysis board"
-        sub={opening ? opening.name : live ? `depth ${live.depth}` : "free board"}
+        sub={opening ? opening.name : live ? `engine depth ${live.depth}` : "Move either side freely"}
         onBack={() => {
           // Screens that hand over a position (e.g. a finished puzzle) also
           // say where "back" should land; a free board goes home.
@@ -357,48 +382,7 @@ export default function Analysis({ store, setStore, nav, view }) {
         >
           ↩ Undo
         </button>
-        <button
-          className="linkbtn"
-          onClick={() => {
-            const prev = { sans, startFen, branches };
-            setSans([]);
-            setStartFen(null);
-            setViewPly(null);
-            setBranches([]);
-            if (prev.sans.length || prev.startFen)
-              toast.undo("Board reset", () => {
-                setSans(prev.sans);
-                setStartFen(prev.startFen);
-                setBranches(prev.branches);
-                setViewPly(null);
-              });
-          }}
-        >
-          Reset
-        </button>
-        <button
-          className={"linkbtn" + (showThreats ? " on" : "")}
-          onClick={() => setShowThreats((s) => !s)}
-        >
-          ⚠ Threats {showThreats ? "on" : "off"}
-        </button>
-        <button className="linkbtn" onClick={() => setShowPaste((s) => !s)}>
-          {showPaste ? "Close" : "Paste FEN/PGN"}
-        </button>
-        <button className="linkbtn" onClick={() => setExporting(true)} disabled={sans.length === 0}>
-          ⤓ Export PGN
-        </button>
-        <button
-          className="linkbtn"
-          disabled={sans.length === 0 && !startFen}
-          onClick={() => {
-            const id = savedId || newId();
-            const name = opening?.name || (startFen ? "From a set-up position" : "Analysis");
-            setStore((s) => saveAnalysis(s, { id, name, startFen, sans, orientation }, () => id).store);
-            setSavedId(id);
-            toast(savedId ? "Analysis updated" : "Saved. It's in the archive under Analyses.");
-          }}
-        >
+        <button className="linkbtn" disabled={sans.length === 0 && !startFen} onClick={save}>
           💾 {savedId ? "Update" : "Save"}
         </button>
         <button
@@ -408,13 +392,64 @@ export default function Analysis({ store, setStore, nav, view }) {
         >
           ▶ Play from here
         </button>
-        <button
-          className="linkbtn"
-          onClick={async () => toast((await copyToClipboard(fen)) ? "FEN copied" : "Copy blocked by the browser")}
-        >
-          Copy FEN
+        <button className="linkbtn" onClick={() => setMoreOpen(true)}>
+          More…
         </button>
       </div>
+      {sans.length === 0 && !startFen && (
+        <p className="hint small center">Make a move on the board to undo, save or export it.</p>
+      )}
+      <Sheet open={moreOpen} title="More tools" onClose={() => setMoreOpen(false)}>
+        <div className="sheetmenu">
+          <button
+            className={"menubtn" + (showThreats ? " on" : "")}
+            aria-pressed={showThreats}
+            onClick={() => setShowThreats((s) => !s)}
+          >
+            ⚠ Show threats: {showThreats ? "on" : "off"}
+            <span className="hint small">Arrows for what the side not to move is threatening.</span>
+          </button>
+          <button
+            className="menubtn"
+            onClick={() => {
+              setMoreOpen(false);
+              setShowPaste(true);
+            }}
+          >
+            Paste FEN/PGN
+            <span className="hint small">Set up a position or load a game.</span>
+          </button>
+          <button
+            className="menubtn"
+            disabled={sans.length === 0}
+            onClick={() => {
+              setMoreOpen(false);
+              setExporting(true);
+            }}
+          >
+            ⤓ Export PGN
+            {sans.length === 0 && <span className="hint small">Make a move first.</span>}
+          </button>
+          <button
+            className="menubtn"
+            onClick={async () => {
+              setMoreOpen(false);
+              toast((await copyToClipboard(fen)) ? "FEN copied" : "Copy blocked by the browser");
+            }}
+          >
+            Copy FEN
+          </button>
+          <button
+            className="menubtn"
+            onClick={() => {
+              setMoreOpen(false);
+              reset();
+            }}
+          >
+            Reset the board
+          </button>
+        </div>
+      </Sheet>
       <ExportSheet
         open={exporting}
         title="Export analysis"
@@ -435,6 +470,9 @@ export default function Analysis({ store, setStore, nav, view }) {
           <div className="btnrow">
             <button className="bigbtn" onClick={loadPaste}>
               Load
+            </button>
+            <button className="linkbtn" onClick={() => setShowPaste(false)}>
+              Cancel
             </button>
           </div>
         </div>

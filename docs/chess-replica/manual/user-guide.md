@@ -44,7 +44,9 @@ Which card you see depends on your state. The app picks the first that applies:
 | Tile | Big number | Line underneath | Opens |
 |---|---|---|---|
 | **Daily puzzle** | your streak in days | **New today · 5 hearts**, **N hearts left**, **Solved today ✓** or **Out of hearts today** | today's daily puzzle |
-| **Due for review** | puzzles due today | **puzzles you missed** or **nothing due today** | the review queue, or Puzzles if nothing is due |
+| **Due for review** | puzzles due today | **puzzles you missed** | the review queue |
+
+When nothing is due, the second tile becomes **Rated puzzles** instead: your puzzle rating as the big number, **picked near your rating** underneath, and it opens rated puzzles.
 | **Next lesson** | lessons done / total | the next lesson's title, or **all done** | that lesson |
 | **Play bots** | your last opponent's avatar | **last: {name} · W-D-L**, or **choose an opponent** | the bot picker |
 
@@ -150,6 +152,7 @@ A game is **clean** only if it was played on **On my own** from start to finish 
 #### To come
 
 - The game screen: plates, eval bar, move list, chat
+  - Each plate shows the pieces that player has captured, small, in your piece set. On a phone the move list is a panel that fills the space down to the action bar and scrolls inside it.
   - **Auto-hide panels** (Help sheet, off by default, kept for every game): touching the board fades everything except the board and eval bar. Tap outside the board, move the mouse off it, or press a key to bring it all back; it fades again after 4 seconds, or as soon as you touch the board. The board never moves or resizes. The blunder check, the end of the game and browsing an earlier move always stay visible.
 - Hint and Show move
 - Takeback
@@ -234,7 +237,7 @@ The screen shows **Reviewing…**, a progress bar, and **Analyzing position X of
 The title is **Game review**, with the opening and result underneath.
 
 - **Coach:** one paragraph on the game. For a game where you're one of the players, for example: "The turning point was 23. Nxe5: … It was one of N big errors." A clean game gets "A clean game: no mistakes or blunders, X% accuracy."
-- **Accuracy cards** for White and Black: the percentage, a line splitting it by phase (**Ope**, **Mid**, **End**), and counts of each grade.
+- **Accuracy cards** for White and Black: the percentage, one line per phase (**Opening 40%**, **Middlegame 72%**, **Endgame not reached**), and counts of each grade.
 - **Key moments:** up to three chips for the biggest swings, each with how much win chance was lost, for example **-23%**.
 - **Eval graph:** tap or drag on it to jump to that move. Dots mark mistakes, blunders and misses.
 - **Start review** goes to the first key moment.
@@ -246,9 +249,9 @@ For each move, a box shows **{move}: {grade}** in the grade's colour, a sentence
 When your move wasn't the best:
 
 - **Show best move** draws a green arrow.
-- For an Inaccuracy, Mistake, Miss or Blunder, you also get **Show the reply** (the engine's punishing answer), **Retry**, and **Play it out vs a bot**. **Show the best line** appears when the coach has no specific reason to give.
+- For an Inaccuracy, Mistake, Miss or Blunder, you also get **Retry** and **More…**. **More…** opens a sheet with **Show the reply** (the engine's punishing answer), **Play it out vs a bot**, and **Show the best line** when the coach has no specific reason to give.
 
-Below that, up to five engine lines. Tap one to play it out on the board as a side line.
+Below that, up to five engine lines. Tap one to play it out on the board as a side line. Until they arrive, the stored line shows as **Engine's best line: … (eval)**.
 
 Getting around: **‹ Key moment** and **Next key moment ›** jump between the important moves; **‹ Prev** and **Next ›** step one move; you can also tap any move in the list. **Summary** at the top returns to the summary.
 
@@ -300,6 +303,7 @@ In bot games and imported games, your Mistakes, Blunders and Misses also become 
 - Variations during a review
 - Threats, Flip, Export PGN, Copy FEN
 - Reviewing many games at once
+- Importing: until there's something to act on, a line under each button says what's missing (**Type your Lichess username…**, **Paste a game above…**, **Tick the games you want to import.**).
 - Play it out vs a bot, in detail
 
 # 5. Analysis
@@ -312,20 +316,21 @@ Reach it from Home → **Analysis**, the **Analysis board** shortcut, **🔬 Ana
 
 ### The screen
 
-The title is **Analysis board**. Underneath is the opening name if your moves follow one, otherwise the engine's search depth, otherwise **free board**. **⇅ Flip** is at the top right. The first time on the web, a banner says **Loading engine (first time: ~39 MB)…**.
+The title is **Analysis board**. Underneath is the opening name if your moves follow one, otherwise the engine's search depth (**engine depth N**), otherwise **Move either side freely**. **⇅ Flip** is at the top right. The first time on the web, a banner says **Loading engine (first time: ~39 MB)…**.
 
 ### Playing moves
 
 - Tap a piece then a square, or drag. Both sides can be moved.
 - Long-press and drag (or right-click on a computer) draws your own planning arrows; releasing on the same square draws a circle. The next tap clears them.
-- **↩ Undo** removes the last move. **Reset** clears everything back to the start, with an undo in the toast.
+- Under the board: **↩ Undo**, **💾 Save**, **▶ Play from here** and **More…**. Until you've made a move, a line says **Make a move on the board to undo, save or export it.**
+- **↩ Undo** removes the last move. **More… → Reset the board** clears everything back to the start, with an undo in the toast.
 
 ### What the engine shows
 
 - **Eval bar:** always on here. It shows White's winning chance, labelled in pawns (**0.3**) or **M** / **-M** for a forced mate.
 - **Engine lines:** up to five, each with an evaluation and up to 8 moves. The top line's first move is drawn as an arrow. Tap a line to play its first move.
 - **Verdict on your move:** for example **e4: Mistake · best was Nf3 (0.8)**. **show me** shows the position before your move with the best move drawn.
-- **⚠ Threats** (on by default): up to two red arrows for real threats.
+- **Threats** (on by default; switch it in **More… → Show threats**): up to two red arrows for real threats.
 
 Each position gets one search of 0.6 seconds, so the depth depends on how fast your phone is. The engine keeps running while the app is in the background or in another browser tab, though on Android the system can still pause or close the app.
 
@@ -335,13 +340,13 @@ Go back to an earlier move (tap it in the list) and play something different. Th
 
 ### Loading a position or game
 
-Tap **Paste FEN/PGN**, paste, and tap **Load**. A position (FEN) or a whole game (PGN) both work; a game loads its main line.
+Tap **More… → Paste FEN/PGN**, paste, and tap **Load** (or **Cancel**). A position (FEN) or a whole game (PGN) both work; a game loads its main line.
 
 ### Saving and continuing
 
 - **💾 Save** stores the analysis in the Game archive under **Analyses**, named after the opening. After that the button reads **💾 Update**. Up to 30 analyses are kept.
 - **▶ Play from here** opens the bot picker from the current position. You play the side to move by default.
-- **⤓ Export PGN** and **Copy FEN** share the line.
+- **More… → ⤓ Export PGN** and **More… → Copy FEN** share the line.
 
 ### Watch out
 
@@ -469,6 +474,7 @@ Your streak is the number of days in a row you've solved the daily on the day. T
 - Streak
 - My blunders
 - Due today (spaced review)
+  - The **Due today** card only shows when at least one puzzle is due.
 - The rating and theme filter
 
 # 8. Openings and Drill
@@ -804,6 +810,7 @@ Removing the font you're using switches back to Sora.
 ### Board theme and piece style
 
 - **Board theme:** 34 boards, plain or textured (wood, speckle, linen, marble). The default is **Walnut**.
+- The chosen board and piece set are named next to each heading, for example **Board theme · Walnut**.
 - **Piece style:** 14 hand-drawn sets from lichess: **Maestro** (the default), Merida, Classic (lichess), Fresca, Cardinal, Staunty, Tatiana, Gioco, California, Chessnut, Fantasy, Celtic, Papercut and Kosal. Their authors are credited under **Version and updates**.
 
 ### Board colours and coordinates

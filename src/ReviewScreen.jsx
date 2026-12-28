@@ -10,6 +10,7 @@ import { useToast, useConfirm } from "@shared/ui.jsx";
 import { fetchRecentGames, toArchiveGame, SOURCES, ImportError } from "./importers.js";
 import { gamePgn, pgnFilename, copyToClipboard } from "./pgn.js";
 import ExportSheet from "./ExportSheet.jsx";
+import Sheet from "./Sheet.jsx";
 import { legalDests, promotionCheck } from "./core/position.js";
 import { classifyDrop } from "./core/classify.js";
 import { threatsFromProbe } from "./core/threats.js";
@@ -87,6 +88,7 @@ function PgnImport({ store, setStore, nav }) {
       <button className="bigbtn start" disabled={!paste.trim()} onClick={load}>
         Import & review
       </button>
+      {!paste.trim() && <p className="hint small">Paste a game above to import and review it.</p>}
     </div>
   );
 }
@@ -213,6 +215,9 @@ function OnlineImport({ store, setStore, nav }) {
           {loading ? "Fetching..." : "Fetch last 20"}
         </button>
       </div>
+      {!user.trim() && !list && (
+        <p className="hint small">Type your {SOURCES[source].label} username to fetch your recent games.</p>
+      )}
       {list && list.length > 0 && (
         <>
           <div className="btnrow">
@@ -256,6 +261,7 @@ function OnlineImport({ store, setStore, nav }) {
           <button className="bigbtn start" disabled={!pickedCount} onClick={importSelected}>
             Import selected ({pickedCount})
           </button>
+          {!pickedCount && <p className="hint small">Tick the games you want to import.</p>}
         </>
       )}
       {confirmSheet}
@@ -352,6 +358,7 @@ function Review({ store, setStore, nav, game }) {
   const [running, setRunning] = useState(false);
   const [viewIdx, setViewIdx] = useState(0); // 0..n positions
   const [showBest, setShowBest] = useState(false);
+  const [moveMore, setMoveMore] = useState(false);
   const [showThreats, setShowThreats] = useState(true);
   const [flipped, setFlipped] = useState(false);
   const [threats, setThreats] = useState([]);
@@ -1042,30 +1049,58 @@ function Review({ store, setStore, nav, game }) {
               <button className="linkbtn" onClick={() => setShowBest((s) => !s)}>
                 {showBest ? "Hide best move" : "Show best move"}
               </button>
-              {badMove && review.pvs?.[viewIdx]?.length > 0 && (
-                <button className="linkbtn" onClick={showReply}>
-                  Show the reply
-                </button>
-              )}
-              {badMove && coach?.facts?.[0]?.type.startsWith("generic_") && review.pvs?.[viewIdx - 1]?.length > 1 && (
-                <button className="linkbtn" onClick={showBestLine}>
-                  Show the best line
-                </button>
-              )}
               {badMove && (
                 <button className="linkbtn" onClick={startRetry}>
                   Retry
                 </button>
               )}
               {badMove && (
-                <button className="linkbtn" onClick={() => retryFrom(pickRetryPersona(game))}>
-                  Play it out vs a bot
+                <button className="linkbtn" onClick={() => setMoveMore(true)}>
+                  More…
                 </button>
               )}
             </div>
           )}
         </div>
       )}
+      <Sheet open={moveMore && !!moveAt} title={moveAt ? `After ${moveAt.san}` : ""} onClose={() => setMoveMore(false)}>
+        <div className="sheetmenu">
+          {review.pvs?.[viewIdx]?.length > 0 && (
+            <button
+              className="menubtn"
+              onClick={() => {
+                setMoveMore(false);
+                showReply();
+              }}
+            >
+              Show the reply
+              <span className="hint small">Step through how the engine answers this move.</span>
+            </button>
+          )}
+          {coach?.facts?.[0]?.type.startsWith("generic_") && review.pvs?.[viewIdx - 1]?.length > 1 && (
+            <button
+              className="menubtn"
+              onClick={() => {
+                setMoveMore(false);
+                showBestLine();
+              }}
+            >
+              Show the best line
+              <span className="hint small">Play out what should have happened instead.</span>
+            </button>
+          )}
+          <button
+            className="menubtn"
+            onClick={() => {
+              setMoveMore(false);
+              retryFrom(pickRetryPersona(game));
+            }}
+          >
+            Play it out vs a bot
+            <span className="hint small">Start a bot game from the position before this move.</span>
+          </button>
+        </div>
+      </Sheet>
 
       {retry ? null : lines.length > 0 ? (
         <div className="enginelines">
@@ -1081,7 +1116,7 @@ function Review({ store, setStore, nav, game }) {
         </div>
       ) : !branch && review.pvs?.[viewIdx]?.length > 0 ? (
         <div className="bestline">
-          <b>{fmtCp(review.evals[viewIdx])}</b> · best: {review.pvs[viewIdx].slice(0, 6).join(" ")}
+          Engine's best line: {review.pvs[viewIdx].slice(0, 6).join(" ")} <span className="bl-eval">({fmtCp(review.evals[viewIdx])})</span>
         </div>
       ) : null}
 
@@ -1161,10 +1196,10 @@ function pickRetryPersona(game) {
 
 function PhaseLine({ phases }) {
   return (
-    <div className="phaseline">
+    <div className="phaseline" aria-label="Accuracy by phase">
       {PHASES.map(([k, label]) => (
-        <span key={k} title={`${label} accuracy`}>
-          {label.slice(0, 3)} <b>{phases[k] == null ? "-" : Math.round(phases[k])}</b>
+        <span key={k} className={phases[k] == null ? "unreached" : undefined}>
+          {label} <b>{phases[k] == null ? "not reached" : `${Math.round(phases[k])}%`}</b>
         </span>
       ))}
     </div>

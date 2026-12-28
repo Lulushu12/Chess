@@ -11,7 +11,7 @@ import { dailyStreak, dailyStatus } from "./daily.js";
 import { todayKey } from "@shared/store.js";
 import {
   Archive, BookOpen, Bot, CalendarDays, ChartLine, ChevronRight, Download, GraduationCap, Handshake, Landmark, Microscope, Pencil,
-  Play, Puzzle, Repeat, Settings, Swords, Timer,
+  Play, Puzzle, Repeat, Settings, Swords, Target, Timer,
 } from "lucide-react";
 import { inProgress } from "./clock.js";
 
@@ -74,14 +74,27 @@ export default function Home({ store, setStore, nav }) {
           <span className="ht-lbl">Daily puzzle</span>
           <span className="ht-sub">{dailyStatus(store, today)}</span>
         </button>
-        <button type="button" className="card hometile" onClick={() => nav("puzzles", due ? { set: "due" } : {})}>
-          <span className="ht-row">
-            <Repeat aria-hidden="true" />
-            <span className="ht-num">{due}</span>
-          </span>
-          <span className="ht-lbl">Due for review</span>
-          <span className="ht-sub">{due ? "puzzles you missed" : "nothing due today"}</span>
-        </button>
+        {due ? (
+          <button type="button" className="card hometile" onClick={() => nav("puzzles", { set: "due" })}>
+            <span className="ht-row">
+              <Repeat aria-hidden="true" />
+              <span className="ht-num">{due}</span>
+            </span>
+            <span className="ht-lbl">Due for review</span>
+            <span className="ht-sub">puzzles you missed</span>
+          </button>
+        ) : (
+          // Nothing due: a tile that says 0 is dead weight, so offer rated
+          // puzzles in its place until a missed puzzle comes back.
+          <button type="button" className="card hometile" onClick={() => nav("puzzles", { set: "mix" })}>
+            <span className="ht-row">
+              <Target aria-hidden="true" />
+              <span className="ht-num">{rating.r}</span>
+            </span>
+            <span className="ht-lbl">Rated puzzles</span>
+            <span className="ht-sub">picked near your rating</span>
+          </button>
+        )}
         <button
           type="button"
           className="card hometile"

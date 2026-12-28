@@ -234,25 +234,19 @@ today</strong></td>
 <tr class="even">
 <td><strong>Due for review</strong></td>
 <td>puzzles due today</td>
-<td><strong>puzzles you missed</strong> or <strong>nothing due
-today</strong></td>
-<td>the review queue, or Puzzles if nothing is due</td>
-</tr>
-<tr class="odd">
-<td><strong>Next lesson</strong></td>
-<td>lessons done / total</td>
-<td>the next lesson’s title, or <strong>all done</strong></td>
-<td>that lesson</td>
-</tr>
-<tr class="even">
-<td><strong>Play bots</strong></td>
-<td>your last opponent’s avatar</td>
-<td><strong>last: {name} · W-D-L</strong>, or <strong>choose an
-opponent</strong></td>
-<td>the bot picker</td>
+<td><strong>puzzles you missed</strong></td>
+<td>the review queue</td>
 </tr>
 </tbody>
 </table>
+<p>When nothing is due, the second tile becomes <strong>Rated
+puzzles</strong> instead: your puzzle rating as the big number,
+<strong>picked near your rating</strong> underneath, and it opens rated
+puzzles. | <strong>Next lesson</strong> | lessons done / total | the
+next lesson’s title, or <strong>all done</strong> | that lesson | |
+<strong>Play bots</strong> | your last opponent’s avatar | <strong>last:
+{name} · W-D-L</strong>, or <strong>choose an opponent</strong> | the
+bot picker |</p>
 <h3 id="everything-else">Everything else</h3>
 <p>In order: <strong>Puzzles · rating N</strong>, <strong>Pass &amp;
 play</strong>, <strong>Clock</strong> (chapter 16),
@@ -462,6 +456,9 @@ game?</strong>.</li>
 <ul>
 <li>The game screen: plates, eval bar, move list, chat
 <ul>
+<li>Each plate shows the pieces that player has captured, small, in your
+piece set. On a phone the move list is a panel that fills the space down
+to the action bar and scrolls inside it.</li>
 <li><strong>Auto-hide panels</strong> (Help sheet, off by default, kept
 for every game): touching the board fades everything except the board
 and eval bar. Tap outside the board, move the mouse off it, or press a
@@ -600,8 +597,8 @@ you’re one of the players, for example: “The turning point was 23. Nxe5:
 … It was one of N big errors.” A clean game gets “A clean game: no
 mistakes or blunders, X% accuracy.”</li>
 <li><strong>Accuracy cards</strong> for White and Black: the percentage,
-a line splitting it by phase (<strong>Ope</strong>,
-<strong>Mid</strong>, <strong>End</strong>), and counts of each
+one line per phase (<strong>Opening 40%</strong>, <strong>Middlegame
+72%</strong>, <strong>Endgame not reached</strong>), and counts of each
 grade.</li>
 <li><strong>Key moments:</strong> up to three chips for the biggest
 swings, each with how much win chance was lost, for example
@@ -619,13 +616,15 @@ X</strong>.</p>
 <ul>
 <li><strong>Show best move</strong> draws a green arrow.</li>
 <li>For an Inaccuracy, Mistake, Miss or Blunder, you also get
-<strong>Show the reply</strong> (the engine’s punishing answer),
-<strong>Retry</strong>, and <strong>Play it out vs a bot</strong>.
-<strong>Show the best line</strong> appears when the coach has no
-specific reason to give.</li>
+<strong>Retry</strong> and <strong>More…</strong>.
+<strong>More…</strong> opens a sheet with <strong>Show the
+reply</strong> (the engine’s punishing answer), <strong>Play it out vs a
+bot</strong>, and <strong>Show the best line</strong> when the coach has
+no specific reason to give.</li>
 </ul>
 <p>Below that, up to five engine lines. Tap one to play it out on the
-board as a side line.</p>
+board as a side line. Until they arrive, the stored line shows as
+<strong>Engine’s best line: … (eval)</strong>.</p>
 <p>Getting around: <strong>‹ Key moment</strong> and <strong>Next key
 moment ›</strong> jump between the important moves; <strong>‹
 Prev</strong> and <strong>Next ›</strong> step one move; you can also
@@ -747,6 +746,10 @@ re-graded automatically on startup. Grades on old games can change.</li>
 <li>Variations during a review</li>
 <li>Threats, Flip, Export PGN, Copy FEN</li>
 <li>Reviewing many games at once</li>
+<li>Importing: until there’s something to act on, a line under each
+button says what’s missing (<strong>Type your Lichess
+username…</strong>, <strong>Paste a game above…</strong>, <strong>Tick
+the games you want to import.</strong>).</li>
 <li>Play it out vs a bot, in detail</li>
 </ul>
 <h1 id="5-analysis">5. Analysis</h1>
@@ -763,18 +766,23 @@ analysis in the archive.</p>
 <h3 id="the-screen">The screen</h3>
 <p>The title is <strong>Analysis board</strong>. Underneath is the
 opening name if your moves follow one, otherwise the engine’s search
-depth, otherwise <strong>free board</strong>. <strong>⇅ Flip</strong> is
-at the top right. The first time on the web, a banner says
-<strong>Loading engine (first time: ~39 MB)…</strong>.</p>
+depth (<strong>engine depth N</strong>), otherwise <strong>Move either
+side freely</strong>. <strong>⇅ Flip</strong> is at the top right. The
+first time on the web, a banner says <strong>Loading engine (first time:
+~39 MB)…</strong>.</p>
 <h3 id="playing-moves">Playing moves</h3>
 <ul>
 <li>Tap a piece then a square, or drag. Both sides can be moved.</li>
 <li>Long-press and drag (or right-click on a computer) draws your own
 planning arrows; releasing on the same square draws a circle. The next
 tap clears them.</li>
-<li><strong>↩︎ Undo</strong> removes the last move.
-<strong>Reset</strong> clears everything back to the start, with an undo
-in the toast.</li>
+<li>Under the board: <strong>↩︎ Undo</strong>, <strong>💾 Save</strong>,
+<strong>▶ Play from here</strong> and <strong>More…</strong>. Until
+you’ve made a move, a line says <strong>Make a move on the board to
+undo, save or export it.</strong></li>
+<li><strong>↩︎ Undo</strong> removes the last move. <strong>More… → Reset
+the board</strong> clears everything back to the start, with an undo in
+the toast.</li>
 </ul>
 <h3 id="what-the-engine-shows">What the engine shows</h3>
 <ul>
@@ -787,8 +795,8 @@ line to play its first move.</li>
 <li><strong>Verdict on your move:</strong> for example <strong>e4:
 Mistake · best was Nf3 (0.8)</strong>. <strong>show me</strong> shows
 the position before your move with the best move drawn.</li>
-<li><strong>⚠ Threats</strong> (on by default): up to two red arrows for
-real threats.</li>
+<li><strong>Threats</strong> (on by default; switch it in <strong>More…
+→ Show threats</strong>): up to two red arrows for real threats.</li>
 </ul>
 <p>Each position gets one search of 0.6 seconds, so the depth depends on
 how fast your phone is. The engine keeps running while the app is in the
@@ -799,9 +807,9 @@ still pause or close the app.</p>
 different. The old continuation is kept as a chip, <strong>⑂ move N:
 …</strong>. Tap a chip to swap back. Up to 8 are kept.</p>
 <h3 id="loading-a-position-or-game">Loading a position or game</h3>
-<p>Tap <strong>Paste FEN/PGN</strong>, paste, and tap
-<strong>Load</strong>. A position (FEN) or a whole game (PGN) both work;
-a game loads its main line.</p>
+<p>Tap <strong>More… → Paste FEN/PGN</strong>, paste, and tap
+<strong>Load</strong> (or <strong>Cancel</strong>). A position (FEN) or
+a whole game (PGN) both work; a game loads its main line.</p>
 <h3 id="saving-and-continuing">Saving and continuing</h3>
 <ul>
 <li><strong>💾 Save</strong> stores the analysis in the Game archive
@@ -810,8 +818,8 @@ button reads <strong>💾 Update</strong>. Up to 30 analyses are
 kept.</li>
 <li><strong>▶ Play from here</strong> opens the bot picker from the
 current position. You play the side to move by default.</li>
-<li><strong>⤓ Export PGN</strong> and <strong>Copy FEN</strong> share
-the line.</li>
+<li><strong>More… → ⤓ Export PGN</strong> and <strong>More… → Copy
+FEN</strong> share the line.</li>
 </ul>
 <h3 id="watch-out-4">Watch out</h3>
 <ul>
@@ -1001,7 +1009,11 @@ so it isn’t the puzzle you’d have had on the day.</li>
 <li>Puzzle Rush</li>
 <li>Streak</li>
 <li>My blunders</li>
-<li>Due today (spaced review)</li>
+<li>Due today (spaced review)
+<ul>
+<li>The <strong>Due today</strong> card only shows when at least one
+puzzle is due.</li>
+</ul></li>
 <li>The rating and theme filter</li>
 </ul>
 <h1 id="8-openings-and-drill">8. Openings and Drill</h1>
@@ -1460,6 +1472,8 @@ link.</li>
 <ul>
 <li><strong>Board theme:</strong> 34 boards, plain or textured (wood,
 speckle, linen, marble). The default is <strong>Walnut</strong>.</li>
+<li>The chosen board and piece set are named next to each heading, for
+example <strong>Board theme · Walnut</strong>.</li>
 <li><strong>Piece style:</strong> 14 hand-drawn sets from lichess:
 <strong>Maestro</strong> (the default), Merida, Classic (lichess),
 Fresca, Cardinal, Staunty, Tatiana, Gioco, California, Chessnut,
