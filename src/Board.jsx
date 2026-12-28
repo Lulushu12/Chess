@@ -281,11 +281,11 @@ export default function Board({
   threats,
   guideArrows,
   highlightSquares,
-  theme = "brown",
+  theme = "walnut",
   // per-user overrides: {light, dark, coordColor, coordFont} — null/absent
   // fields fall back to the theme (colors) or the app look (coordinates)
   custom,
-  pieceSet = "cburnett",
+  pieceSet = "merida",
   arrowColors,
   needsPromotion,
   animMs = 200,

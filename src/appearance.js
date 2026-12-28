@@ -36,6 +36,13 @@ function rgba(hex, alpha) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+/** The colour darkened to `keep` of its brightness: the edge under a button. */
+function shade(hex, keep) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v) => Math.round(v * keep).toString(16).padStart(2, "0");
+  return `#${c((n >> 16) & 255)}${c((n >> 8) & 255)}${c(n & 255)}`;
+}
+
 /** CSS custom properties for the chosen look. */
 export function appearanceVars(settings, customFonts = []) {
   const a = accentOf(settings?.accent);
@@ -44,6 +51,7 @@ export function appearanceVars(settings, customFonts = []) {
     "--accent-ink": a.ink,
     "--accent-tint": rgba(a.hex, 0.16),
     "--accent-line": rgba(a.hex, 0.55),
+    "--accent-edge": shade(a.hex, 0.55),
     "--display": fontFamilyOf(settings?.displayFont || DEFAULT_FONT, customFonts),
   };
 }

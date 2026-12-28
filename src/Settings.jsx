@@ -297,8 +297,8 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
         </p>
 
         <p className="hint small footernote">
-          Engine: Stockfish 16 NNUE (single-threaded WASM, GPLv3). Board pieces: cburnett set
-          (lichess). Openings: lichess-org/chess-openings (CC0). Everything runs on-device.
+          Engine: Stockfish 16 NNUE (single-threaded WASM, GPLv3). Piece sets: cburnett, Merida
+          and Kosal (lichess); the others are generated for this app. Openings: lichess-org/chess-openings (CC0). Everything runs on-device.
         </p>
       </details>
     </div>

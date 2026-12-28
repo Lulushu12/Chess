@@ -11,7 +11,7 @@ describe("loading the store", () => {
     expect(s.settings).toEqual(DEFAULT_SETTINGS);
     expect(s.games).toEqual([]);
     expect(s.puzzleRating).toEqual({ r: 1200, n: 0, history: [] });
-    expect(s.version).toBe(1);
+    expect(s.version).toBe(2);
   });
 
   it("fills missing settings, drops broken games and bad reviews", () => {
@@ -26,7 +26,7 @@ describe("loading the store", () => {
     );
     const s = chessStore.load();
     expect(s.settings.theme).toBe("walnut");
-    expect(s.settings.pieces).toBe("cburnett");
+    expect(s.settings.pieces).toBe("merida");
     expect(s.settings.ai).toEqual({ baseUrl: "", apiKey: "", model: "m" });
     expect(s.games.map((g) => g.id)).toEqual(["g1"]);
     expect(s.games[0].review).toBeNull();
@@ -90,5 +90,26 @@ describe("restoring a backup", () => {
     expect(validateBackup({ games: [] })).toBe(false);
     expect(validateBackup({ settings: {} })).toBe(false);
     expect(validateBackup(null)).toBe(false);
+  });
+});
+
+describe("the one-time move off the old Lichess look", () => {
+  const load = (settings, version = 1) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version, settings, games: [] }));
+    return chessStore.load().settings;
+  };
+
+  it("moves a store still on both old defaults to Walnut and Merida", () => {
+    expect(load({ theme: "brown", pieces: "cburnett" })).toMatchObject({ theme: "walnut", pieces: "merida" });
+    expect(load({})).toMatchObject({ theme: "walnut", pieces: "merida" });
+  });
+
+  it("keeps any look someone chose", () => {
+    expect(load({ theme: "ocean", pieces: "cburnett" })).toMatchObject({ theme: "ocean", pieces: "cburnett" });
+    expect(load({ theme: "brown", pieces: "pebble-rose" })).toMatchObject({ theme: "brown", pieces: "pebble-rose" });
+  });
+
+  it("runs once: Brown and cburnett picked later stay", () => {
+    expect(load({ theme: "brown", pieces: "cburnett" }, 2)).toMatchObject({ theme: "brown", pieces: "cburnett" });
   });
 });

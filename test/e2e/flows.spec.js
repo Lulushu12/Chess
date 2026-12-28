@@ -1020,13 +1020,13 @@ test.describe("current behaviour", () => {
     await seed(page, null);
     await open(page);
     await page.getByText(/Settings & themes/).click();
-    await page.locator(".themeswatch").nth(1).click();
-    await page.locator(".pieceswatch").nth(1).click();
-    await expect.poll(async () => (await readStore(page)).settings.theme).not.toBe("brown");
-    const chosen = (await readStore(page)).settings.theme;
+    // the defaults are Walnut and Merida; pick Brown and Classic instead
+    await page.locator('.themeswatch[title="Brown (lichess)"]').click();
+    await page.locator('.pieceswatch[title="Classic (lichess)"]').click();
+    await expect.poll(async () => (await readStore(page)).settings.theme).toBe("brown");
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect.poll(async () => (await readStore(page)).settings.theme).toBe(chosen);
-    expect((await readStore(page)).settings.pieces).not.toBe("cburnett");
+    await expect.poll(async () => (await readStore(page)).settings.theme).toBe("brown");
+    expect((await readStore(page)).settings.pieces).toBe("cburnett");
   });
 
   test("the app colour applies at once and survives a reload", async ({ page }) => {
