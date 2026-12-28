@@ -25,7 +25,7 @@ The app also remembers the last screen you had open, so reopening it can land yo
 
 ## The Home screen (sample)
 
-From top to bottom, Home has a title (**Chess.**), a large card, four tiles, and a list headed **Everything else**.
+From top to bottom, Home has a title (**Chess.**), a large card, four tiles, and a list headed **Everything else**. On a wide screen (from 1000px) the large card and tiles sit on the left and **Everything else** on the right.
 
 ### The large card
 
@@ -141,7 +141,7 @@ A game is **clean** only if it was played on **On my own** from start to finish 
 
 - **The 3000, 3100 and 3200 bots play at exactly the same strength.** All three use full Stockfish at 0.9 s a move.
 - Starting a new game replaces the one in progress. The picker warns you when it's a bot game, but **not** when it's a Pass & play game, which is replaced just the same.
-- Bot taglines only show as a hover tooltip, so on a phone you never see them.
+- Bot taglines show on the cards on a wide screen, but on a phone only as a hover tooltip, so there you never see them.
 - **Hint** is available at every help level, including **On my own**. Using it makes the game assisted.
 - With the blunder check holding a move, trying the same move again doesn't play it. You have to press **Play it anyway**.
 - There's no draw offer. Draws come from the rules only.
@@ -843,6 +843,7 @@ The app itself is a warm dark brown-grey, and its main buttons have a raised edg
 #### To come
 
 - Game: Sounds, Haptics, Eval bar in casual games, Piece animation speed
+  - With **Sounds** on, every board in the app plays a recorded wooden knock for a move, a heavier one for a capture, two for castling, and a short ping on top for a check or a promotion, including stepping through a game in Game Review and Pro games. Wins and solved puzzles play a chime and losses a low tone. **Haptics** gives a light buzz for each move, stronger for captures and checks. The sounds are CC0 recordings by Kenney.
 - Game review: Time per position
 - Live AI banter (optional)
 - Version and updates

@@ -307,7 +307,7 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
         <p className="hint small footernote">
           Engine: Stockfish 16 NNUE (single-threaded WASM, GPLv3). Piece sets from lichess,
           by sadsnake1, Jerry S., Alexis Luengas, Maurizio Monge, Nikolay Anzarov, Colin M.L.
-          Burnett and Armando Hernandez Marroquin (licences in src/pieces/LICENSES.md). Openings: lichess-org/chess-openings (CC0). Everything runs on-device.
+          Burnett and Armando Hernandez Marroquin (licences in src/pieces/LICENSES.md). Sounds: Kenney (CC0). Openings: lichess-org/chess-openings (CC0). Everything runs on-device.
         </p>
       </details>
     </div>

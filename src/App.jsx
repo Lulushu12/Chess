@@ -8,6 +8,7 @@ import { regradeStore, REVIEW_GRADE } from "./review.js";
 import { boxDue, sendToBox, nativeTransport } from "./boxBackup.js";
 import { IS_NATIVE } from "./platform.js";
 import { applyAppearance } from "./appearance.js";
+import { setCuePrefs } from "./audio.js";
 import { loadStoredFonts } from "./fontStore.js";
 import Home from "./Home.jsx";
 import PlayBot from "./PlayBot.jsx";
@@ -59,6 +60,8 @@ function StorageBanner({ store, status }) {
 
 export default function App() {
   const [store, setRawStore, status] = usePersistentStore(chessStore);
+  // The board plays move sounds itself; keep its on/off switches current.
+  setCuePrefs(store.settings);
   const { view, nav: go } = useHistoryNav({ screen: "home" }, { persistKey: "chess:view" });
   const toast = useToast();
   const viewRef = useRef(view);
