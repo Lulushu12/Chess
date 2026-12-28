@@ -2983,6 +2983,141 @@ button.cal-day:hover {
     margin-top: 8px;
   }
 }
+
+/* Pass & play: names on plates, the side to move lit, an action bar. */
+.passplayers {
+  display: grid;
+  gap: 8px;
+}
+.pp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp-row .input {
+  flex: 1;
+  margin: 0;
+}
+.pp-pc {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: #ece6da;
+  color: #2a2622;
+  flex: none;
+}
+.pp-pc.black,
+.plate-ava.black {
+  background: #2a2622;
+  color: #ece6da;
+}
+.pp-vs {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-left: 44px;
+}
+.pp-swap {
+  justify-self: start;
+}
+.passplate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.passplate.tomove {
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+}
+.passplate .clockchip {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.passbar {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 899px) {
+  .passgame {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  .passgame > .movelist {
+    flex: 1 1 0;
+    min-height: 2.8em;
+    max-height: none;
+    align-content: flex-start;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+}
+
+/* celebrate(): confetti from the middle of the screen, then gone. */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+.celebrate i {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) var(--delay) forwards;
+}
+.celebrate i.round {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 140px)) scale(1) rotate(var(--rot));
+  }
+}
+.celebrate.calm {
+  background: radial-gradient(circle at 50% 45%, var(--accent-tint), transparent 60%);
+  animation: calmglow 1.4s ease-out forwards;
+}
+@keyframes calmglow {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (min-width: 1000px) {
+  .passsetup {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
 /* ---- desktop (December 2026 audit, findings 3, 4 and 11) ---- */
 .bm-tag {
   display: none;

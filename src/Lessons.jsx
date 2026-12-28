@@ -14,6 +14,7 @@ import {
   LEVEL_LABELS,
 } from "./lessons/index.js";
 import { play as sfx, buzz } from "./audio.js";
+import { celebrate } from "./celebrate.js";
 import { legalDests, promotionCheck } from "./core/position.js";
 import {
   boardOrientation,
@@ -426,6 +427,8 @@ function LessonRunner({ lesson, store, setStore, nav }) {
     }
     save({ step: lesson.steps.length - 1, completed: true, completedAt: Date.now() });
     sfx(store, "gameEnd");
+    buzz(store, [30, 40, 30]);
+    celebrate();
     setEnding({ done: true });
   };
 

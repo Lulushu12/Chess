@@ -3,6 +3,7 @@ import { Chess } from "chess.js";
 import Board from "./Board.jsx";
 import { TopBar } from "./ui.jsx";
 import { play as sfx, buzz } from "./audio.js";
+import { celebrate } from "./celebrate.js";
 import { emitEvent } from "@shared/bridge.js";
 import { todayKey } from "@shared/store.js";
 import { acceptsMove, isMateUci, getRating, allPuzzles } from "./puzzledb.js";
@@ -195,6 +196,7 @@ function DailyBoard({ store, nav, puzzle, rec, mode, practice, date, today, open
     if (result === "solved") {
       sfx(store, "gameEnd");
       buzz(store, [30, 40, 30]);
+      celebrate();
     } else {
       sfx(store, "lose");
       buzz(store, 60);

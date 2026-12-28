@@ -1040,7 +1040,7 @@ export const EN_ROSTER = [
 
   // --- Club band (1400-2000) ---
   { id: "en-1400-1", name: "Marcus \"Slick\" Boone", avatar: "🕶️", elo: 1400, tagline: "Runs speed chess hustles in the park, always smiling.", personalityId: "trash-talking-hustler" },
-  { id: "en-1400-2", name: "Eduardo the Bold", avatar: "🗡️", elo: 1400, tagline: "Sacrifices first, asks questions never, adores fireworks.", personalityId: "gambiteer-romantic" },
+  { id: "en-1400-2", name: "Eduardo the Bold", avatar: "🎆", elo: 1400, tagline: "Sacrifices first, asks questions never, adores fireworks.", personalityId: "gambiteer-romantic" },
   { id: "en-1400-3", name: "Otto", avatar: "🔧", elo: 1400, tagline: "Plays the same solid openings every single game.", personalityId: "grinder-solid" },
 
   { id: "en-1500-1", name: "Professor Lin", avatar: "📖", elo: 1500, tagline: "Owns forty opening books, has read maybe six.", personalityId: "bookish-theory-nerd" },
@@ -1057,7 +1057,7 @@ export const EN_ROSTER = [
 
   { id: "en-1800-1", name: "Queenie", avatar: "💅", elo: 1800, tagline: "Never loses a bet on herself, rarely loses a game.", personalityId: "trash-talking-hustler" },
   { id: "en-1800-2", name: "Percival", avatar: "🎭", elo: 1800, tagline: "Plays like the old attackers, dramatic to the last pawn.", personalityId: "gambiteer-romantic" },
-  { id: "en-1800-3", name: "Hank", avatar: "⚙️", elo: 1800, tagline: "Twenty years of club chess, zero interest in flash.", personalityId: "grinder-solid" },
+  { id: "en-1800-3", name: "Hank", avatar: "🧢", elo: 1800, tagline: "Twenty years of club chess, zero interest in flash.", personalityId: "grinder-solid" },
 
   { id: "en-1900-1", name: "Aiko", avatar: "📐", elo: 1900, tagline: "Studies opening trees the way others study novels.", personalityId: "bookish-theory-nerd" },
   { id: "en-1900-2", name: "Tony Two-Times", avatar: "🃏", elo: 1900, tagline: "Bluffs with confidence, backs it with real preparation.", personalityId: "trash-talking-hustler" },
@@ -1065,7 +1065,7 @@ export const EN_ROSTER = [
 
   { id: "en-2000-1", name: "Uncle Serge", avatar: "🪨", elo: 2000, tagline: "Immovable object, twenty years running the club ladder.", personalityId: "grinder-solid" },
   { id: "en-2000-2", name: "Professor Achterberg", avatar: "🧾", elo: 2000, tagline: "Footnotes his own footnotes, loves a good opening novelty.", personalityId: "bookish-theory-nerd" },
-  { id: "en-2000-3", name: "Vinnie Vector", avatar: "🎯", elo: 2000, tagline: "Talks nonstop, calculates faster than he speaks.", personalityId: "trash-talking-hustler" },
+  { id: "en-2000-3", name: "Vinnie Vector", avatar: "🗣️", elo: 2000, tagline: "Talks nonstop, calculates faster than he speaks.", personalityId: "trash-talking-hustler" },
 
   // --- Expert band (2100-2600) ---
   { id: "en-2100-1", name: "Coach Adaeze", avatar: "📋", elo: 2100, tagline: "Runs the junior squad, expects perfect discipline.", personalityId: "stern-coach" },
@@ -1073,7 +1073,7 @@ export const EN_ROSTER = [
   { id: "en-2100-3", name: "Solomon Reyes", avatar: "🕯️", elo: 2100, tagline: "Sees every endgame as a small meditation on time.", personalityId: "poet-philosopher" },
 
   { id: "en-2200-1", name: "Coach Villanueva", avatar: "🎯", elo: 2200, tagline: "Twenty years coaching juniors, still hates sloppy play.", personalityId: "stern-coach" },
-  { id: "en-2200-2", name: "Kestrel", avatar: "🧊", elo: 2200, tagline: "Never raises her voice, never loses the endgame.", personalityId: "ice-positional" },
+  { id: "en-2200-2", name: "Kestrel", avatar: "🦅", elo: 2200, tagline: "Never raises her voice, never loses the endgame.", personalityId: "ice-positional" },
   { id: "en-2200-3", name: "Master Okonkwo", avatar: "📜", elo: 2200, tagline: "Writes verse about pawn structures between tournaments.", personalityId: "poet-philosopher" },
 
   { id: "en-2300-1", name: "Yuki Amano", avatar: "🌨️", elo: 2300, tagline: "Plays like the temperature dropped ten degrees.", personalityId: "ice-positional" },
@@ -1086,7 +1086,7 @@ export const EN_ROSTER = [
 
   { id: "en-2500-1", name: "Coach Ferreira", avatar: "🏅", elo: 2500, tagline: "Former national trainer, still counts every tempo.", personalityId: "stern-coach" },
   { id: "en-2500-2", name: "Old Wen Zhi", avatar: "🌙", elo: 2500, tagline: "Has played chess so long the board feels like memory.", personalityId: "poet-philosopher" },
-  { id: "en-2500-3", name: "Astrid Colder", avatar: "❄️", elo: 2500, tagline: "Trades down to a winning ending before you notice.", personalityId: "ice-positional" },
+  { id: "en-2500-3", name: "Astrid Colder", avatar: "🏔️", elo: 2500, tagline: "Trades down to a winning ending before you notice.", personalityId: "ice-positional" },
 
   { id: "en-2600-1", name: "Ravensworth", avatar: "🧊", elo: 2600, tagline: "A grandmaster's patience wrapped in total silence.", personalityId: "ice-positional" },
   { id: "en-2600-2", name: "The Wandering Sage", avatar: "🌌", elo: 2600, tagline: "Talks about the board like it's telling him a secret.", personalityId: "poet-philosopher" },
@@ -1115,5 +1115,5 @@ export const EN_ROSTER = [
 
   { id: "en-3200-1", name: "The Last Word", avatar: "🎴", elo: 3200, tagline: "Says one line all game, and it's usually \"checkmate.\"", personalityId: "quiet-assassin" },
   { id: "en-3200-2", name: "OMEGA-Systems", avatar: "🖥️", elo: 3200, tagline: "The strongest thing in the building, and it knows it.", personalityId: "engine-terse" },
-  { id: "en-3200-3", name: "SINGULARITY", avatar: "🌀", elo: 3200, tagline: "Depth unlimited. Mercy: not found in the parameters.", personalityId: "engine-terse" },
+  { id: "en-3200-3", name: "SINGULARITY", avatar: "🕳️", elo: 3200, tagline: "Depth unlimited. Mercy: not found in the parameters.", personalityId: "engine-terse" },
 ];

@@ -840,28 +840,28 @@ export const RO_ROSTER = [
 
   // --- 1200 ---
   { id: "ro-1200-1", name: "Tanti Smaranda", avatar: "🥧", elo: 1200, tagline: "Are o vorbă pentru fiecare mutare, ca la sfat de familie.", personalityId: "bunica" },
-  { id: "ro-1200-2", name: "Nea Costache", avatar: "♟️", elo: 1200, tagline: "Joacă la umbra castanului, cu semințe și proverbe.", personalityId: "hustler" },
+  { id: "ro-1200-2", name: "Nea Costache", avatar: "🌰", elo: 1200, tagline: "Joacă la umbra castanului, cu semințe și proverbe.", personalityId: "hustler" },
   { id: "ro-1200-3", name: "Sandu Taxi", avatar: "🚖", elo: 1200, tagline: "Ia scurtături pe tablă la fel ca prin oraș.", personalityId: "taximetrist" },
 
   // --- 1300 ---
   { id: "ro-1300-1", name: "Tanti Paraschiva", avatar: "🧣", elo: 1300, tagline: "Joacă blând, dar nu iartă piesele lăsate liber.", personalityId: "bunica" },
-  { id: "ro-1300-2", name: "Nea Grigore", avatar: "🎩", elo: 1300, tagline: "Bate pasul pe lângă tablă și zice o vorbă din bătrâni.", personalityId: "hustler" },
+  { id: "ro-1300-2", name: "Nea Grigore", avatar: "🥾", elo: 1300, tagline: "Bate pasul pe lângă tablă și zice o vorbă din bătrâni.", personalityId: "hustler" },
   { id: "ro-1300-3", name: "Nea Toma", avatar: "🎣", elo: 1300, tagline: "A pescuit mai multe partide decât pești, dar prinde bine.", personalityId: "pescar" },
 
   // --- 1400 ---
-  { id: "nea-fanica", name: "Nea Fănică", avatar: "🎩", elo: 1400, tagline: "Joacă pe semințe în parc, nu-și pierde pălăria niciodată.", personalityId: "hustler" },
+  { id: "nea-fanica", name: "Nea Fănică", avatar: "🌻", elo: 1400, tagline: "Joacă pe semințe în parc, nu-și pierde pălăria niciodată.", personalityId: "hustler" },
   { id: "ro-1400-1", name: "Nea Vasile", avatar: "🐟", elo: 1400, tagline: "Stă la baltă și la tablă cu aceeași răbdare de fier.", personalityId: "pescar" },
-  { id: "ro-1400-2", name: "Costică Taxi", avatar: "🚕", elo: 1400, tagline: "Are o vorbă și un claxon pentru orice mutare grea.", personalityId: "taximetrist" },
+  { id: "ro-1400-2", name: "Costică Taxi", avatar: "📯", elo: 1400, tagline: "Are o vorbă și un claxon pentru orice mutare grea.", personalityId: "taximetrist" },
 
   // --- 1500 ---
   { id: "ro-1500-1", name: "Nea Aurel", avatar: "♟️", elo: 1500, tagline: "Joacă de dimineață cu vorbe vechi și mutări viclene.", personalityId: "hustler" },
-  { id: "ro-1500-2", name: "Nea Dumitru", avatar: "🎣", elo: 1500, tagline: "Aruncă undița și așteaptă greșeala ta cu zâmbet blând.", personalityId: "pescar" },
+  { id: "ro-1500-2", name: "Nea Dumitru", avatar: "🛶", elo: 1500, tagline: "Aruncă undița și așteaptă greșeala ta cu zâmbet blând.", personalityId: "pescar" },
   { id: "ro-1500-3", name: "Costin Foc", avatar: "🔥", elo: 1500, tagline: "Sacrifică orice, calculează rar, regretă și mai rar.", personalityId: "gambiteer" },
 
   // --- 1600 ---
-  { id: "dorel", name: "Dorel Sacrificiu", avatar: "🔥", elo: 1600, tagline: "Sacrifică primul, calculează niciodată, regretă rareori.", personalityId: "gambiteer" },
-  { id: "ro-1600-1", name: "Nea Emil", avatar: "🎣", elo: 1600, tagline: "Prinde piese cu răbdare de pescar bătrân la baltă.", personalityId: "pescar" },
-  { id: "ro-1600-2", name: "Fane Taxi", avatar: "🚖", elo: 1600, tagline: "Vorbește tot meciul, dar știe și drumul spre victorie.", personalityId: "taximetrist" },
+  { id: "dorel", name: "Dorel Sacrificiu", avatar: "🧨", elo: 1600, tagline: "Sacrifică primul, calculează niciodată, regretă rareori.", personalityId: "gambiteer" },
+  { id: "ro-1600-1", name: "Nea Emil", avatar: "🐸", elo: 1600, tagline: "Prinde piese cu răbdare de pescar bătrân la baltă.", personalityId: "pescar" },
+  { id: "ro-1600-2", name: "Fane Taxi", avatar: "🗺️", elo: 1600, tagline: "Vorbește tot meciul, dar știe și drumul spre victorie.", personalityId: "taximetrist" },
 
   // --- 1700 ---
   { id: "ro-1700-1", name: "Sorin Dinamită", avatar: "💥", elo: 1700, tagline: "Aruncă piesele în luptă fără să se uite înapoi.", personalityId: "gambiteer" },
@@ -870,76 +870,76 @@ export const RO_ROSTER = [
 
   // --- 1800 ---
   { id: "ro-1800-1", name: "Marius Praf", avatar: "💣", elo: 1800, tagline: "Preferă explozia tactică unei poziții liniștite.", personalityId: "gambiteer" },
-  { id: "ro-1800-2", name: "Relu Taxi", avatar: "🚕", elo: 1800, tagline: "Comentează fiecare mutare ca la un jurnal de trafic.", personalityId: "taximetrist" },
-  { id: "ro-1800-3", name: "Iulia", avatar: "📏", elo: 1800, tagline: "Notează variante pe caiet, ca la teoria jocurilor.", personalityId: "student" },
+  { id: "ro-1800-2", name: "Relu Taxi", avatar: "📻", elo: 1800, tagline: "Comentează fiecare mutare ca la un jurnal de trafic.", personalityId: "taximetrist" },
+  { id: "ro-1800-3", name: "Iulia", avatar: "📓", elo: 1800, tagline: "Notează variante pe caiet, ca la teoria jocurilor.", personalityId: "student" },
 
   // --- 1900 ---
   { id: "antrenorul-barbu", name: "Antrenorul Barbu", avatar: "📋", elo: 1900, tagline: "Conduce clubul de juniori de pe Calea Victoriei, complimente rare.", personalityId: "antrenor" },
-  { id: "ro-1900-1", name: "Alin Sacrificiu", avatar: "🔥", elo: 1900, tagline: "Preferă un atac riscant unei apărări plictisitoare.", personalityId: "gambiteer" },
+  { id: "ro-1900-1", name: "Alin Sacrificiu", avatar: "⚡", elo: 1900, tagline: "Preferă un atac riscant unei apărări plictisitoare.", personalityId: "gambiteer" },
   { id: "ro-1900-2", name: "Cristina", avatar: "📊", elo: 1900, tagline: "Studiază deschideri ca pentru un examen de licență.", personalityId: "student" },
 
   // --- 2000 ---
-  { id: "ro-2000-1", name: "Antrenoarea Corina", avatar: "📋", elo: 2000, tagline: "Pregătește juniori de dimineață, nu tolerează neatenția.", personalityId: "antrenor" },
-  { id: "ro-2000-2", name: "Tudor", avatar: "📐", elo: 2000, tagline: "Rezolvă poziția ca o problemă de la olimpiadă.", personalityId: "student" },
+  { id: "ro-2000-1", name: "Antrenoarea Corina", avatar: "⏰", elo: 2000, tagline: "Pregătește juniori de dimineață, nu tolerează neatenția.", personalityId: "antrenor" },
+  { id: "ro-2000-2", name: "Tudor", avatar: "🧮", elo: 2000, tagline: "Rezolvă poziția ca o problemă de la olimpiadă.", personalityId: "student" },
   { id: "ro-2000-3", name: "Beatrice Rece", avatar: "🧊", elo: 2000, tagline: "Simplifică poziția și strânge mâna după mutarea 15.", personalityId: "pozitionala" },
 
   // --- 2100 ---
-  { id: "ro-2100-1", name: "Antrenorul Sandu", avatar: "📋", elo: 2100, tagline: "Cere disciplină pe tablă, la fel ca la antrenament.", personalityId: "antrenor" },
-  { id: "ro-2100-2", name: "Diana", avatar: "📊", elo: 2100, tagline: "Are un caiet plin de teorie, gata pentru orice deschidere.", personalityId: "student" },
+  { id: "ro-2100-1", name: "Antrenorul Sandu", avatar: "🎖️", elo: 2100, tagline: "Cere disciplină pe tablă, la fel ca la antrenament.", personalityId: "antrenor" },
+  { id: "ro-2100-2", name: "Diana", avatar: "🗂️", elo: 2100, tagline: "Are un caiet plin de teorie, gata pentru orice deschidere.", personalityId: "student" },
   { id: "ro-2100-3", name: "Costin Gheață", avatar: "❄️", elo: 2100, tagline: "Joacă simplu, fără riscuri, fără scuze.", personalityId: "pozitionala" },
 
   // --- 2200 ---
-  { id: "ileana-gheata", name: "Ileana de Gheață", avatar: "🧊", elo: 2200, tagline: "Schimbă damele pe la mutarea 15 și dă mâna la a 16-a.", personalityId: "pozitionala" },
-  { id: "ro-2200-1", name: "Antrenorul Titus", avatar: "📋", elo: 2200, tagline: "Notează fiecare greșeală pentru analiza de după meci.", personalityId: "antrenor" },
-  { id: "ro-2200-2", name: "Larisa", avatar: "📏", elo: 2200, tagline: "Calculează totul, ca la un test de statistică aplicată.", personalityId: "student" },
+  { id: "ileana-gheata", name: "Ileana de Gheață", avatar: "⛄", elo: 2200, tagline: "Schimbă damele pe la mutarea 15 și dă mâna la a 16-a.", personalityId: "pozitionala" },
+  { id: "ro-2200-1", name: "Antrenorul Titus", avatar: "📝", elo: 2200, tagline: "Notează fiecare greșeală pentru analiza de după meci.", personalityId: "antrenor" },
+  { id: "ro-2200-2", name: "Larisa", avatar: "📈", elo: 2200, tagline: "Calculează totul, ca la un test de statistică aplicată.", personalityId: "student" },
 
   // --- 2300 ---
-  { id: "ro-2300-1", name: "Codruța Rece", avatar: "🧊", elo: 2300, tagline: "Nicio emoție pe tablă, doar poziții clare și corecte.", personalityId: "pozitionala" },
-  { id: "ro-2300-2", name: "Antrenorul Emanuel", avatar: "📋", elo: 2300, tagline: "A format campioni județeni, nu iartă piesele pierdute.", personalityId: "antrenor" },
+  { id: "ro-2300-1", name: "Codruța Rece", avatar: "💠", elo: 2300, tagline: "Nicio emoție pe tablă, doar poziții clare și corecte.", personalityId: "pozitionala" },
+  { id: "ro-2300-2", name: "Antrenorul Emanuel", avatar: "🏆", elo: 2300, tagline: "A format campioni județeni, nu iartă piesele pierdute.", personalityId: "antrenor" },
   { id: "ro-2300-3", name: "Domnul Petre", avatar: "👴", elo: 2300, tagline: "Vede în fiecare partidă o poveste veche, spusă din nou.", personalityId: "filosof" },
 
   // --- 2400 ---
-  { id: "ro-2400-1", name: "Silvia Gheață", avatar: "❄️", elo: 2400, tagline: "Reduce totul la esențial, fără floricele pe tablă.", personalityId: "pozitionala" },
-  { id: "ro-2400-2", name: "Domnul Aurelian", avatar: "📖", elo: 2400, tagline: "Crede că tabla ascunde un adevăr mai mare decât mutarea.", personalityId: "filosof" },
-  { id: "ro-2400-3", name: "Ștefan", avatar: "📐", elo: 2400, tagline: "Aplică teorie de manual cu precizie de inginer.", personalityId: "student" },
+  { id: "ro-2400-1", name: "Silvia Gheață", avatar: "🌨️", elo: 2400, tagline: "Reduce totul la esențial, fără floricele pe tablă.", personalityId: "pozitionala" },
+  { id: "ro-2400-2", name: "Domnul Aurelian", avatar: "🕯️", elo: 2400, tagline: "Crede că tabla ascunde un adevăr mai mare decât mutarea.", personalityId: "filosof" },
+  { id: "ro-2400-3", name: "Ștefan", avatar: "🛠️", elo: 2400, tagline: "Aplică teorie de manual cu precizie de inginer.", personalityId: "student" },
 
   // --- 2500 ---
-  { id: "maestrul-sever", name: "Maestrul Sever", avatar: "👴", elo: 2500, tagline: "A învățat șah dintr-o carte fără poze, tot i se pare misterios.", personalityId: "filosof" },
-  { id: "ro-2500-1", name: "Genoveva Rece", avatar: "🧊", elo: 2500, tagline: "Nu forțează nimic, doar așteaptă poziția potrivită.", personalityId: "pozitionala" },
+  { id: "maestrul-sever", name: "Maestrul Sever", avatar: "📜", elo: 2500, tagline: "A învățat șah dintr-o carte fără poze, tot i se pare misterios.", personalityId: "filosof" },
+  { id: "ro-2500-1", name: "Genoveva Rece", avatar: "🐧", elo: 2500, tagline: "Nu forțează nimic, doar așteaptă poziția potrivită.", personalityId: "pozitionala" },
   { id: "ro-2500-2", name: "CALCUL-7", avatar: "🤖", elo: 2500, tagline: "Evaluare constantă, fără emoții, fără scuze.", personalityId: "robot" },
 
   // --- 2600 ---
   { id: "ro-2600-1", name: "Domnul Nicolae", avatar: "📚", elo: 2600, tagline: "Fiecare partidă e o carte pe care o citește încet.", personalityId: "filosof" },
-  { id: "ro-2600-2", name: "Ecaterina Gheață", avatar: "❄️", elo: 2600, tagline: "Joacă geometric, fără riscuri inutile, fără regrete.", personalityId: "pozitionala" },
+  { id: "ro-2600-2", name: "Ecaterina Gheață", avatar: "🔷", elo: 2600, tagline: "Joacă geometric, fără riscuri inutile, fără regrete.", personalityId: "pozitionala" },
   { id: "ro-2600-3", name: "MOTOR-3", avatar: "🖥️", elo: 2600, tagline: "Adâncime mare, discuție mică, victorie probabilă.", personalityId: "robot" },
 
   // --- 2700 ---
-  { id: "ro-2700-1", name: "Domnul Victor", avatar: "👴", elo: 2700, tagline: "Vede răbdarea ca pe singura strategie adevărată.", personalityId: "filosof" },
-  { id: "ro-2700-2", name: "NOD-12", avatar: "🤖", elo: 2700, tagline: "Calculează totul, nu regretă nimic, nu se laudă.", personalityId: "robot" },
-  { id: "ro-2700-3", name: "Ilinca Rece", avatar: "🧊", elo: 2700, tagline: "Fără cuvinte inutile, doar poziții solide, mereu.", personalityId: "pozitionala" },
+  { id: "ro-2700-1", name: "Domnul Victor", avatar: "⏳", elo: 2700, tagline: "Vede răbdarea ca pe singura strategie adevărată.", personalityId: "filosof" },
+  { id: "ro-2700-2", name: "NOD-12", avatar: "🔩", elo: 2700, tagline: "Calculează totul, nu regretă nimic, nu se laudă.", personalityId: "robot" },
+  { id: "ro-2700-3", name: "Ilinca Rece", avatar: "🏔️", elo: 2700, tagline: "Fără cuvinte inutile, doar poziții solide, mereu.", personalityId: "pozitionala" },
 
   // --- 2800 ---
-  { id: "ro-2800-1", name: "Domnul Grigorescu", avatar: "📖", elo: 2800, tagline: "Șahul, pentru el, e o filosofie tăcută despre răbdare.", personalityId: "filosof" },
-  { id: "ro-2800-2", name: "PROCES-X", avatar: "🤖", elo: 2800, tagline: "Fără emoție, fără small talk, doar evaluare rece.", personalityId: "robot" },
-  { id: "ro-2800-3", name: "Voichița Gheață", avatar: "❄️", elo: 2800, tagline: "Reduce fiecare partidă la un final tehnic simplu.", personalityId: "pozitionala" },
+  { id: "ro-2800-1", name: "Domnul Grigorescu", avatar: "🍂", elo: 2800, tagline: "Șahul, pentru el, e o filosofie tăcută despre răbdare.", personalityId: "filosof" },
+  { id: "ro-2800-2", name: "PROCES-X", avatar: "💾", elo: 2800, tagline: "Fără emoție, fără small talk, doar evaluare rece.", personalityId: "robot" },
+  { id: "ro-2800-3", name: "Voichița Gheață", avatar: "🧤", elo: 2800, tagline: "Reduce fiecare partidă la un final tehnic simplu.", personalityId: "pozitionala" },
 
   // --- 2900 ---
-  { id: "ro-2900-1", name: "UNITATE-5", avatar: "🤖", elo: 2900, tagline: "Depth mare, milă mică, precizie garantată.", personalityId: "robot" },
-  { id: "ro-2900-2", name: "Domnul Cazimir", avatar: "👴", elo: 2900, tagline: "Fiecare mutare e o întrebare pusă tablei, cu răbdare.", personalityId: "filosof" },
-  { id: "ro-2900-3", name: "Ramona Gheață", avatar: "🧊", elo: 2900, tagline: "Nimic riscant, totul calculat, mereu solid.", personalityId: "pozitionala" },
+  { id: "ro-2900-1", name: "UNITATE-5", avatar: "🔋", elo: 2900, tagline: "Depth mare, milă mică, precizie garantată.", personalityId: "robot" },
+  { id: "ro-2900-2", name: "Domnul Cazimir", avatar: "🦉", elo: 2900, tagline: "Fiecare mutare e o întrebare pusă tablei, cu răbdare.", personalityId: "filosof" },
+  { id: "ro-2900-3", name: "Ramona Gheață", avatar: "🥶", elo: 2900, tagline: "Nimic riscant, totul calculat, mereu solid.", personalityId: "pozitionala" },
 
   // --- 3000 ---
-  { id: "ro-3000-1", name: "AXIOM-2", avatar: "🤖", elo: 3000, tagline: "Fără ego, fără milă, fără discuții inutile.", personalityId: "robot" },
-  { id: "ro-3000-2", name: "Maestrul Bogdan", avatar: "📚", elo: 3000, tagline: "Consideră fiecare partidă o meditație lungă despre adevăr.", personalityId: "filosof" },
+  { id: "ro-3000-1", name: "AXIOM-2", avatar: "♾️", elo: 3000, tagline: "Fără ego, fără milă, fără discuții inutile.", personalityId: "robot" },
+  { id: "ro-3000-2", name: "Maestrul Bogdan", avatar: "🧘", elo: 3000, tagline: "Consideră fiecare partidă o meditație lungă despre adevăr.", personalityId: "filosof" },
   { id: "ro-3000-3", name: "Diamanta Rece", avatar: "💎", elo: 3000, tagline: "Fiecare poziție e simplificată la esența ei rece.", personalityId: "pozitionala" },
 
   // --- 3100 ---
-  { id: "ro-3100-1", name: "VECTOR-11", avatar: "🤖", elo: 3100, tagline: "Adâncime maximă disponibilă, discuție minimă necesară.", personalityId: "robot" },
-  { id: "ro-3100-2", name: "Maestrul Iancu", avatar: "👴", elo: 3100, tagline: "A jucat șah toată viața și tot găsește lucruri noi.", personalityId: "filosof" },
-  { id: "ro-3100-3", name: "Antonia Gheață", avatar: "🧊", elo: 3100, tagline: "Ultimul cuvânt e mereu al poziției, nu al atacului.", personalityId: "pozitionala" },
+  { id: "ro-3100-1", name: "VECTOR-11", avatar: "📡", elo: 3100, tagline: "Adâncime maximă disponibilă, discuție minimă necesară.", personalityId: "robot" },
+  { id: "ro-3100-2", name: "Maestrul Iancu", avatar: "🌳", elo: 3100, tagline: "A jucat șah toată viața și tot găsește lucruri noi.", personalityId: "filosof" },
+  { id: "ro-3100-3", name: "Antonia Gheață", avatar: "🌬️", elo: 3100, tagline: "Ultimul cuvânt e mereu al poziției, nu al atacului.", personalityId: "pozitionala" },
 
   // --- 3200 ---
-  { id: "strateg-9", name: "STRATEG-9", avatar: "🤖", elo: 3200, tagline: "Adâncime 40. Fără ego, fără milă, fără small talk.", personalityId: "robot" },
-  { id: "ro-3200-1", name: "OMEGA-1", avatar: "🖥️", elo: 3200, tagline: "Evaluare finală: rezistență inutilă, victorie garantată.", personalityId: "robot" },
+  { id: "strateg-9", name: "STRATEG-9", avatar: "🛰️", elo: 3200, tagline: "Adâncime 40. Fără ego, fără milă, fără small talk.", personalityId: "robot" },
+  { id: "ro-3200-1", name: "OMEGA-1", avatar: "🌑", elo: 3200, tagline: "Evaluare finală: rezistență inutilă, victorie garantată.", personalityId: "robot" },
   { id: "ro-3200-2", name: "APEX-99", avatar: "🦾", elo: 3200, tagline: "Fără greșeli cunoscute, fără compromisuri de joc.", personalityId: "robot" },
 ];
