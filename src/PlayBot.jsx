@@ -21,9 +21,10 @@ import { HELP_PRESETS, DEFAULT_PRESET, HELP_SWITCHES, SWITCH_LABELS, presetFlags
 import Sheet from "./Sheet.jsx";
 import Speech, { sayMs } from "./Speech.jsx";
 import Face from "./Face.jsx";
+import CoachStrip from "./CoachStrip.jsx";
+import { coachMoment } from "./coachVoice.js";
 import { moodAfter } from "./mood.js";
 import { liveCoachNote, hintIdea, blunderCheck, tacticPrompt } from "./core/coach/live.js";
-import { CLASSIFICATIONS } from "./review.js";
 
 // One colour per strength band in the picker.
 const bandHue = (elo) => (elo < 1300 ? "green" : elo < 1800 ? "blue" : elo < 2300 ? "plum" : elo < 2800 ? "coral" : "gold");
@@ -508,7 +509,7 @@ function BotGame({ store, setStore, nav }) {
     coachPending.current = null;
     const finish = (cpBefore, bestUci, bestPv) => {
       if (p.seq !== coachSeq.current) return; // you've moved on
-      const note = liveCoachNote({ ...p, cpBefore, bestUci, bestPv, cpAfter, replyPv, lastPraise: lastPraise.current });
+      const note = liveCoachNote({ ...p, lang: persona.lang, cpBefore, bestUci, bestPv, cpAfter, replyPv, lastPraise: lastPraise.current });
       if (!note) return;
       if (note.kind === "praise") lastPraise.current = ply;
       setCoachNote(note);
@@ -610,7 +611,7 @@ function BotGame({ store, setStore, nav }) {
         if (seq !== checkSeq.current) return;
         setChecking(null);
         const res = line
-          ? blunderCheck({ fenBefore, san: mv.san, cpBefore, cpAfter: cpWhite(line, mv.after.split(" ")[1]), replyPv: line.pv, ply })
+          ? blunderCheck({ lang: persona.lang, fenBefore, san: mv.san, cpBefore, cpAfter: cpWhite(line, mv.after.split(" ")[1]), replyPv: line.pv, ply })
           : null;
         if (res) {
           buzz(store, [20, 60, 20]);
@@ -763,6 +764,8 @@ function BotGame({ store, setStore, nav }) {
       events = events.filter((e) => allowed.includes(e));
     }
     if (g.sans.length < 10) events = events.filter((e) => e !== "equal");
+    // With the coach on, your mistakes get help from the bot, not a gloat.
+    if (help.coach) events = events.filter((e) => e !== "you_blunder");
     const ply = g.sans.length;
     if (mutedRef.current || ply - chatGate.current.lastPly < 2) return;
     const picked = pickLineWithEvent(persona, events, ply, cooldowns.current);
@@ -861,7 +864,7 @@ function BotGame({ store, setStore, nav }) {
     const fen = liveFen;
     markAssist("hint");
     const open = (bestUci, pv, cp) =>
-      setHintState({ fen, step: 1, from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), text: hintIdea(fen, pv, cp, prevFen) });
+      setHintState({ fen, step: 1, from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), text: hintIdea(fen, pv, cp, prevFen, persona.lang) });
     // Reuse the move the eval bar's own search already picked for this
     // position; search fresh only when that read is missing (e.g. move 1).
     if (evalInfo && evalInfo.fen === fen && evalInfo.bestUci && evalInfo.pv) {
@@ -928,7 +931,7 @@ function BotGame({ store, setStore, nav }) {
   const prompt = useMemo(
     () =>
       help.coach && playerTurn && viewPly == null && evalInfo?.fen === liveFen && evalInfo.pv
-        ? tacticPrompt(liveFen, evalInfo.pv, evalInfo.cp, prevFen)
+        ? tacticPrompt(liveFen, evalInfo.pv, evalInfo.cp, prevFen, persona.lang)
         : null,
     [help.coach, playerTurn, viewPly, evalInfo, liveFen, prevFen]
   );
@@ -951,10 +954,13 @@ function BotGame({ store, setStore, nav }) {
   const lastSay = g.muted ? null : g.chat[g.chat.length - 1];
   // The bot's face. It reacts to what's on the board, never to the engine's
   // opinion of it: that would be a hint in an "On my own" game.
-  const mood = useMemo(
+  const boardMood = useMemo(
     () => moodAfter(chess, g.playerColor, over ? outcome : null),
     [chess, g.playerColor, over, outcome]
   );
+  // While it's coaching you, it looks the way the coaching sounds.
+  const coaching = over ? null : coachMoment({ nudge, hint: hintNow, note: help.coach ? coachNote : null, prompt });
+  const mood = coaching?.mood || boardMood;
   const saidAt = useRef(g.chat.length); // lines already there when the screen opened
   const [talking, setTalking] = useState(false);
   useEffect(() => {
@@ -1041,30 +1047,19 @@ function BotGame({ store, setStore, nav }) {
         )}
       </div>
 
-      {nudge && !over ? (
-        <div className="coachstrip cs-check" role="alert">
-          <span className="coachtag">Blunder check</span>
-          <p>
-            Before you play {nudge.san}: {nudge.text}
-          </p>
-          <div className="checkbtns">
-            <button type="button" className="chip sel" onClick={pickAnother}>
-              Pick another move
-            </button>
-            <button type="button" className="linkbtn" onClick={playAnyway}>
-              Play it anyway
-            </button>
-          </div>
-        </div>
-      ) : (
-        (hintNow || (help.coach && !over)) && (
-          <CoachStrip
-            hint={hintNow}
-            note={help.coach && !hintNow ? coachNote : null}
-            prompt={!hintNow ? prompt : null}
-            onTakeback={g.status === "playing" ? takeback : null}
-          />
-        )
+      {!over && (nudge || hintNow || help.coach) && (
+        <CoachStrip
+          persona={persona}
+          muted={!!g.muted}
+          ply={g.sans.length}
+          nudge={nudge}
+          hint={hintNow}
+          note={help.coach ? coachNote : null}
+          prompt={prompt}
+          onTakeback={takeback}
+          onPickAnother={pickAnother}
+          onPlayAnyway={playAnyway}
+        />
       )}
 
       {viewPly != null && (
@@ -1224,48 +1219,6 @@ function BotGame({ store, setStore, nav }) {
 
 // The coach's line under your plate: a hint's idea while one is open, else
 // its comment on your last move, else a quiet note that it's listening.
-function CoachStrip({ hint, note, prompt, onTakeback }) {
-  if (hint) {
-    return (
-      <div className="coachstrip" aria-live="polite">
-        <span className="coachtag">Hint</span>
-        <p>{hint.step === 1 ? hint.text : "The arrow shows the engine's move."}</p>
-      </div>
-    );
-  }
-  if (prompt && note?.kind !== "warn") {
-    return (
-      <div className="coachstrip cs-prompt" aria-live="polite">
-        <span className="coachtag">Coach</span>
-        <p>{prompt}</p>
-      </div>
-    );
-  }
-  if (!note) {
-    return (
-      <div className="coachstrip quiet" aria-live="polite">
-        <span className="coachtag">Coach</span>
-        <p>Speaks up when a move matters.</p>
-      </div>
-    );
-  }
-  const info = CLASSIFICATIONS[note.cls];
-  return (
-    <div className={"coachstrip cs-" + note.kind} aria-live="polite" style={{ "--cls": info?.color }}>
-      <span className="coachtag">{note.kind === "warn" && info ? info.label : "Coach"}</span>
-      <p>
-        {note.text}
-        {prompt && <span className="cs-also"> {prompt}</span>}
-      </p>
-      {note.kind === "warn" && onTakeback && (
-        <button type="button" className="linkbtn" onClick={onTakeback}>
-          Take it back
-        </button>
-      )}
-    </div>
-  );
-}
-
 function CleanMark({ n }) {
   return (
     <span className="cleanmark" title={`${n} clean ${n === 1 ? "win" : "wins"}: no help, hints or takebacks`}>

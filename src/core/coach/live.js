@@ -8,7 +8,8 @@ import { winPct, cpWhite } from "../../engine.js";
 import { classifyDrop } from "../classify.js";
 import { pvToSans } from "../position.js";
 import { moveFacts } from "./facts.js";
-import { phrase } from "./phrases.js";
+import { phrase, fromOpponent } from "./phrases.js";
+import { the, yours, mine, cap } from "./phrases.ro.js";
 import { material, other, playLine, NAME } from "./board.js";
 
 const PRAISE_GAP = 6; // plies between two "good move" comments
@@ -23,6 +24,7 @@ const PRAISE_GAP = 6; // plies between two "good move" comments
  * @param p.replyPv    the engine's line after your move (UCI)
  * @param p.ply        0-based ply of the move
  * @param p.lastPraise ply of the last praise comment, or -99
+ * @param p.lang       "en" or "ro": the bot says it, in that language
  * @returns {{ text, kind: "warn"|"praise", cls, ply } | null}
  */
 export function liveCoachNote(p) {
@@ -56,11 +58,11 @@ export function liveCoachNote(p) {
   const top = facts[0];
   if (!top) return null;
   const bad = ["inaccuracy", "mistake", "blunder"].includes(cls);
-  if (bad) return { text: phrase(top, p.fenBefore), kind: "warn", cls, ply: p.ply };
-  if (top.type === "checkmate") return { text: phrase(top), kind: "praise", cls, ply: p.ply };
+  if (bad) return { text: phrase(top, p.fenBefore, p.lang), kind: "warn", cls, ply: p.ply };
+  if (top.type === "checkmate") return { text: phrase(top, "", p.lang), kind: "praise", cls, ply: p.ply };
   const standout = top.type === "wins_material" || top.type === "praise_great" || top.type === "praise_brilliant";
   if (standout || (cls === "best" && p.ply - (p.lastPraise ?? -99) >= PRAISE_GAP))
-    return { text: phrase(top, p.fenBefore), kind: "praise", cls, ply: p.ply };
+    return { text: phrase(top, p.fenBefore, p.lang), kind: "praise", cls, ply: p.ply };
   return null;
 }
 
@@ -85,10 +87,15 @@ export function tacticKind(fen, pv, cp, prevFen = null) {
  * The coach speaking up before your move (coach on): only when there is a
  * tactic for you, and without giving the move away.
  */
-export function tacticPrompt(fen, pv, cp, prevFen = null) {
+export function tacticPrompt(fen, pv, cp, prevFen = null, lang = null) {
   const kind = tacticKind(fen, pv, cp, prevFen);
+  if (lang === "ro") {
+    if (kind === "mate") return "Ai un mat forțat aici. Îl găsești? Începe cu șahurile.";
+    if (kind === "material") return "Ultima mea mutare a lăsat ceva neapărat. Poți câștiga material?";
+    return null;
+  }
   if (kind === "mate") return "There's a forced mate here. Can you find it? Start with checks.";
-  if (kind === "material") return "Their last move left something loose. Can you win material?";
+  if (kind === "material") return `${lang ? "My" : "Their"} last move left something loose. Can you win material?`;
   return null;
 }
 
@@ -99,7 +106,8 @@ export function tacticPrompt(fen, pv, cp, prevFen = null) {
  * @param cp       White-perspective eval of the position
  * @param prevFen  position before the opponent's last move, if any
  */
-export function hintIdea(fen, bestPv, cp, prevFen = null) {
+export function hintIdea(fen, bestPv, cp, prevFen = null, lang = null) {
+  if (lang === "ro") return hintIdeaRo(fen, bestPv, cp, prevFen);
   if (!bestPv?.length) return "Look for checks, captures and threats first.";
   const c = new Chess(fen);
   const first = pvToSans(fen, bestPv.slice(0, 1))[0] || "";
@@ -113,6 +121,20 @@ export function hintIdea(fen, bestPv, cp, prevFen = null) {
   return `The highlighted ${NAME[piece.type]} has a better square. Where does it do the most?`;
 }
 
+function hintIdeaRo(fen, bestPv, cp, prevFen) {
+  if (!bestPv?.length) return "Caută întâi șahuri, capturi și amenințări.";
+  const first = pvToSans(fen, bestPv.slice(0, 1))[0] || "";
+  const kind = tacticKind(fen, bestPv, cp, prevFen);
+  if (kind === "mate") return "E un mat forțat aici. Începe cu șahurile.";
+  if (kind === "material") return "Poți câștiga material. Uită-te ce e neapărat.";
+  if (first.includes("+")) return "Cheia e un șah. Care?";
+  if (first.includes("x")) return "Cea mai bună mutare de aici e o captură.";
+  const type = new Chess(fen).get(bestPv[0].slice(0, 2))?.type;
+  if (!type) return "Caută cea mai utilă mutare.";
+  const [marked, best] = type === "q" ? ["marcată", "cea mai utilă"] : ["marcat", "cel mai util"];
+  return `${cap(the(type))} ${marked} are un câmp mai bun. Unde e ${best}?`;
+}
+
 // Win% a move may give away before the blunder check steps in: a piece,
 // not a pawn, at an even position.
 export const BLUNDER_CHECK_DROP = 15;
@@ -122,7 +144,7 @@ export const BLUNDER_CHECK_DROP = 15;
  * points where to look without naming the reply, or null.
  * @returns {{ text, squares: string[], drop } | null}
  */
-export function blunderCheck({ fenBefore, san, cpBefore, cpAfter, replyPv, ply = 0 }) {
+export function blunderCheck({ fenBefore, san, cpBefore, cpAfter, replyPv, ply = 0, lang = null }) {
   if (cpBefore == null || cpAfter == null || san.endsWith("#")) return null;
   const c = new Chess(fenBefore);
   const me = c.turn();
@@ -171,7 +193,28 @@ export function blunderCheck({ fenBefore, san, cpBefore, cpAfter, replyPv, ply =
     default:
       text = "Take another look: this gives a lot away.";
   }
+  if (lang === "ro") text = blunderCheckRo(f);
+  else if (lang === "en") text = fromOpponent(text);
   return { text, squares, drop: Math.round(drop * 10) / 10 };
+}
+
+function blunderCheckRo(f) {
+  const piece = f?.by ? mine(f.by) : null;
+  switch (f?.type) {
+    case "allows_mate":
+      return "Uită-te la toate șahurile pe care le-aș avea după asta.";
+    case "hangs_piece":
+      return `E în siguranță ${yours(f.piece)} de pe ${f.square}? Uită-te întâi la ${piece || "piesele mele"}.`;
+    case "allows_fork":
+      return `Uită-te unde ${piece ? `ar putea ajunge ${piece}` : "ar putea ajunge piesele mele"}.`;
+    case "allows_pin":
+    case "allows_skewer":
+      return `Uită-te pe liniile pe care ${piece ? `le-ar putea folosi ${piece}` : "le-ar putea folosi piesele mele"}.`;
+    case "loses_material":
+      return "Numără întâi capturile: așa pierzi material.";
+    default:
+      return "Mai uită-te o dată: așa pierzi mult.";
+  }
 }
 
 /** White-perspective score of an engine line, for callers that hold raw lines. */

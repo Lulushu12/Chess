@@ -3262,6 +3262,11 @@ button.cal-day:hover {
 .plate-say {
   position: relative;
   margin-left: 14px;
+  /* room for two lines, so a longer one doesn't push the board down */
+  box-sizing: border-box;
+  min-height: 51px;
+  display: grid;
+  align-content: center;
   background: #f4f0e9;
   border-color: transparent;
   color: #2a2622;
@@ -3387,6 +3392,41 @@ button.cal-day:hover {
   height: 84px;
 }
 
+/* The bot as your coach (CoachStrip.jsx) */
+.coachstrip.withface {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 4px 12px;
+}
+.coach-ava {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--surface2);
+}
+.coach-ava > .face {
+  border-radius: inherit;
+}
+.coachbody .linkbtn {
+  padding: 0 12px;
+  min-height: 34px;
+}
+.coachbody > .linkbtn {
+  margin-top: 6px;
+}
+.coachbody .checkbtns {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coachbody .checkbtns .chip {
+  padding-inline: 12px;
+}
+.coachstrip .coachsay {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 1px 0 2px;
+}
+
 /* Faces (Face.jsx) */
 .face {
   position: relative;
@@ -3446,7 +3486,7 @@ button.cal-day:hover {
 /* Motion: short, once, and only when something happened */
 @media (prefers-reduced-motion: no-preference) {
   /* only the bot you're facing: a picker of 75 would drain the battery */
-  :is(.plate-ava, .hero-ava, .end-ava) .face:not([data-mood="happy"]) .face-eyes {
+  :is(.plate-ava, .hero-ava, .end-ava, .coach-ava) .face:not([data-mood="happy"]) .face-eyes {
     animation: blink 4.6s var(--blink, 0s) infinite;
   }
   .face.talking .face-mouth {
@@ -3455,6 +3495,10 @@ button.cal-day:hover {
   .face.talking .face-mouth-open {
     display: inline;
     animation: say 0.26s -0.13s steps(1) infinite;
+  }
+  .coach-ava {
+    animation: leanin 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    transform-origin: 0 100%;
   }
   .plate-ava.talking {
     animation: hop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -3479,6 +3523,12 @@ button.cal-day:hover {
   }
   .homemain > * {
     animation: bubblein 0.22s ease-out;
+  }
+}
+@keyframes leanin {
+  from {
+    opacity: 0;
+    transform: translateX(-14px) rotate(-12deg);
   }
 }
 @keyframes blink {

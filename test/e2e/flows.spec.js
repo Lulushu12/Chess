@@ -111,7 +111,7 @@ test.describe("current behaviour", () => {
 
   test("plates show captured pieces, and Home offers rated puzzles when nothing is due", async ({ page }) => {
     const current = {
-      id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+      id: "cur", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: false, startFen: null,
       // White took a pawn and a bishop; Black took a pawn and a knight.
       sans: ["e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6", "Nf3", "Bg4", "Be2", "Bxf3", "Bxf3"],
       chat: [], cps: [], status: "playing", result: null, createdAt: 1,
@@ -130,7 +130,7 @@ test.describe("current behaviour", () => {
 
   test("auto-hide fades everything but the board while you play, and brings it back off the board", async ({ page }) => {
     const current = {
-      id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+      id: "cur", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: false, startFen: null,
       sans: ["e4", "e5"], chat: [], cps: [0, 0, 0], status: "playing", result: null, createdAt: 1,
       help: { evalBar: true, threats: false, check: false, suggest: false, coach: false },
     };
@@ -280,7 +280,7 @@ test.describe("current behaviour", () => {
     // You are Black after 1.e4 e5 2.Bc4 Nc6 3.Qh5: White threatens Qxf7 mate.
     await seed(page, {
       current: {
-        id: "t1", mode: "bot", personaId: "x", playerColor: "b", serious: false, startFen: null,
+        id: "t1", mode: "bot", personaId: "en-800-1", playerColor: "b", serious: false, startFen: null,
         sans: ["e4", "e5", "Bc4", "Nc6", "Qh5"], chat: [], cps: [0, 0, 0, 0, 0], status: "playing", result: null,
         createdAt: 1, muted: true, help: { evalBar: true, threats: true, suggest: false, coach: false },
       },
@@ -292,7 +292,7 @@ test.describe("current behaviour", () => {
 
   // Plan item 8: the coach in bot games.
   const ITALIAN_START = {
-    id: "c1", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+    id: "c1", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: false, startFen: null,
     sans: ["e4", "e5", "Nf3", "Nc6"], chat: [], cps: [0, 30, 20, 40, 30], status: "playing", result: null,
     createdAt: 1, muted: true, help: { evalBar: true, threats: false, suggest: false, coach: true },
   };
@@ -313,6 +313,37 @@ test.describe("current behaviour", () => {
     // switching the coach off hides it
     await page.getByRole("button", { name: /Coach on/ }).click();
     await expect(page.locator(".coachstrip")).toHaveCount(0);
+  });
+
+  test("the bot itself does the coaching, in its own voice, and doesn't gloat", async ({ page }) => {
+    await seed(page, { current: { ...ITALIAN_START, personaId: "en-2100-1", muted: false, chat: [{ text: "Begin.", ply: 0 }] } });
+    await open(page);
+    await page.getByText(/Resume game/).click();
+    await move(page, "f3", "g5");
+    const note = page.locator(".coachstrip.cs-warn");
+    await expect(note.locator(".coachsay")).toHaveText(/That's a mistake. Learn it now.|Eyes on me. This is why we check./, { timeout: 60_000 });
+    await expect(note.locator(".face")).toHaveAttribute("data-mood", "concern");
+    await expect(page.locator(".plate-ava .face")).toHaveAttribute("data-mood", "concern");
+    // muted, it still coaches, without the banter
+    await page.getByRole("button", { name: /^Help$/ }).click();
+    await page.getByRole("dialog").getByText("Bot chat").locator("xpath=ancestor::*[contains(@class,'setrow')][1]").getByRole("switch").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+    await expect(note.locator(".coachsay")).toHaveCount(0);
+    await expect(note).toContainText("g5");
+  });
+
+  test("a Romanian bot coaches in Romanian", async ({ page }) => {
+    await seed(page, { current: { ...ITALIAN_START, personaId: "ro-1200-1", muted: false, chat: [{ text: "Hai.", ply: 0 }], help: { ...ITALIAN_START.help, check: true } } });
+    await open(page);
+    await page.getByText(/Resume game/).click();
+    await move(page, "f3", "g5");
+    const check = page.locator(".coachstrip.cs-check");
+    await expect(check).toContainText("Înainte să joci Ng5: E în siguranță calul tău de pe g5? Uită-te întâi la dama mea.", { timeout: 60_000 });
+    await check.getByRole("button", { name: "O joc oricum" }).click();
+    const note = page.locator(".coachstrip.cs-warn");
+    await expect(note.locator(".coachtag")).toHaveText("Gafă", { timeout: 60_000 });
+    await expect(note).toContainText(/calul/i);
+    await expect(note.getByRole("button", { name: "Iau mutarea înapoi" })).toBeVisible();
   });
 
   test("a hint gives the idea first, then the move", async ({ page }) => {
@@ -337,7 +368,7 @@ test.describe("current behaviour", () => {
     await page.getByText(/Resume game/).click();
     await move(page, "f3", "g5");
     const check = page.locator(".coachstrip.cs-check");
-    await expect(check).toContainText("Is your knight on g5 safe? Look at their queen first.", { timeout: 60_000 });
+    await expect(check).toContainText("Is your knight on g5 safe? Look at my queen first.", { timeout: 60_000 });
     expect((await readStore(page)).current.sans).toHaveLength(4);
     await check.getByRole("button", { name: "Pick another move" }).click();
     await expect(check).toHaveCount(0);
@@ -368,7 +399,7 @@ test.describe("current behaviour", () => {
     // Black has just played ...Qd5??, next to White's rook on d1.
     await seed(page, {
       current: {
-        id: "tp", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: "4k3/8/3q4/8/8/8/8/3RK3 b - - 0 1",
+        id: "tp", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: false, startFen: "4k3/8/3q4/8/8/8/8/3RK3 b - - 0 1",
         sans: ["Qd5"], chat: [], cps: [0], status: "playing", result: null,
         createdAt: 1, muted: true, help: { evalBar: true, threats: false, check: false, suggest: false, coach: true },
       },
@@ -381,7 +412,7 @@ test.describe("current behaviour", () => {
   // Plan item 10: game end, records and home.
   // White to play Qxf7#, on "On my own" (a clean game so far).
   const MATE_IN_ONE = {
-    id: "m1", mode: "bot", personaId: "x", playerColor: "w", serious: true,
+    id: "m1", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: true,
     startFen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
     sans: [], chat: [], cps: [0], status: "playing", result: null, createdAt: 1, muted: true,
     help: { evalBar: false, threats: false, check: false, suggest: false, coach: false }, assist: null,
@@ -495,7 +526,7 @@ test.describe("current behaviour", () => {
   test("home shows your game on a mini board, or offers to play the last bot again", async ({ page }) => {
     await seed(page, {
       current: { ...ITALIAN_START },
-      games: [{ id: "g0", date: 5, mode: "bot", personaId: "x", playerColor: "b", sans: ["e4", "e5"], result: "1-0", review: null }],
+      games: [{ id: "g0", date: 5, mode: "bot", personaId: "en-800-1", playerColor: "b", sans: ["e4", "e5"], result: "1-0", review: null }],
     });
     await open(page);
     const hero = page.locator(".hero");
@@ -703,7 +734,7 @@ test.describe("current behaviour", () => {
 
   // Plan item 12 (characterization first): the archive's star, delete and export.
   const THREE_GAMES = [
-    { id: "a1", date: 3, mode: "bot", personaId: "x", playerColor: "w", sans: ["e4", "e5"], result: "1-0", review: null },
+    { id: "a1", date: 3, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: ["e4", "e5"], result: "1-0", review: null },
     { id: "a2", date: 2, mode: "import", label: "Club game", playerColor: "b", sans: ["d4", "d5"], result: "1-0", review: null },
     { id: "a3", date: 1, mode: "pass", sans: ["c4"], result: "1/2-1/2", review: null },
   ];
@@ -862,7 +893,7 @@ test.describe("current behaviour", () => {
 
   // The clipboard cut a real backup short; restoring it now says why.
   test("a cut-off backup is named as such, and the export shows its size", async ({ page }) => {
-    await seed(page, { games: [{ id: "k1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: ["e4", "e5"], result: "*", review: null }] });
+    await seed(page, { games: [{ id: "k1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: ["e4", "e5"], result: "*", review: null }] });
     await open(page);
     await button(page, /Settings/).click();
     await page.getByText("Backup and restore").click();
@@ -926,7 +957,7 @@ test.describe("current behaviour", () => {
       counts: { w: { inaccuracy: 1 }, b: { best: 1 } },
       opening: null,
     };
-    await seed(page, { games: [{ id: "u1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: ["a3", "e5"], result: "*", review }] });
+    await seed(page, { games: [{ id: "u1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: ["a3", "e5"], result: "*", review }] });
     await open(page);
     await button(page, /Game archive/).click();
     await page.locator(".gamecard").first().click();
@@ -949,7 +980,7 @@ test.describe("current behaviour", () => {
   test("evals catch up after you move before the engine has judged the position", async ({ page }) => {
     await seed(page, {
       current: {
-        id: "r1", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+        id: "r1", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: false, startFen: null,
         sans: ["e4", "e5", "Nf3"], chat: [], cps: [0, 20], status: "playing", result: null,
         createdAt: 1, muted: true, help: { evalBar: true, threats: false, suggest: false, coach: false },
       },
@@ -979,7 +1010,7 @@ test.describe("current behaviour", () => {
       pvs: [["e4"], ["e5"], ["Nf3"], null],
     };
     await seed(page, {
-      games: [{ id: "old1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: ["e4", "e5", "Ke2"], result: "0-1", review }],
+      games: [{ id: "old1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: ["e4", "e5", "Ke2"], result: "0-1", review }],
     });
     await open(page);
     await expect.poll(async () => (await readStore(page)).games[0].review.moves[2].class).toBe("mistake");
@@ -991,7 +1022,7 @@ test.describe("current behaviour", () => {
   test("reviewing a game labels the moves and turns your blunders into puzzles", async ({ page }) => {
     await seed(page, {
       settings: { reviewMovetime: 100 },
-      games: [{ id: "g1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
+      games: [{ id: "g1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
     });
     await open(page);
     await button(page, /Game archive/).click();
@@ -1022,7 +1053,7 @@ test.describe("current behaviour", () => {
   test("a review keeps analysing and finishes while the tab is hidden", async ({ page }) => {
     await seed(page, {
       settings: { reviewMovetime: 100 },
-      games: [{ id: "g1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
+      games: [{ id: "g1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
     });
     await open(page);
     await button(page, /Game archive/).click();
@@ -1039,13 +1070,13 @@ test.describe("current behaviour", () => {
   // game in progress without asking.
   test("retrying from a review asks before replacing a game in progress", async ({ page }) => {
     const current = {
-      id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
+      id: "cur", mode: "bot", personaId: "en-800-1", playerColor: "w", serious: false, startFen: null,
       sans: ["e4", "e5"], chat: [], cps: [0, 0, 0], status: "playing", result: null, createdAt: 1,
     };
     await seed(page, {
       settings: { reviewMovetime: 100 },
       current,
-      games: [{ id: "g1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
+      games: [{ id: "g1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
     });
     await open(page);
     await button(page, /Game archive/).click();
@@ -1069,7 +1100,7 @@ test.describe("current behaviour", () => {
   test("a mistake can be retried in place, with feedback, until the better move is found", async ({ page }) => {
     await seed(page, {
       settings: { reviewMovetime: 100 },
-      games: [{ id: "g1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
+      games: [{ id: "g1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
     });
     await open(page);
     await button(page, /Game archive/).click();
@@ -1095,7 +1126,7 @@ test.describe("current behaviour", () => {
   test("key moments step through the review", async ({ page }) => {
     await seed(page, {
       settings: { reviewMovetime: 100 },
-      games: [{ id: "g1", date: 1, mode: "bot", personaId: "x", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
+      games: [{ id: "g1", date: 1, mode: "bot", personaId: "en-800-1", playerColor: "w", sans: FOOLS_MATE, result: "0-1", review: null }],
     });
     await open(page);
     await button(page, /Game archive/).click();

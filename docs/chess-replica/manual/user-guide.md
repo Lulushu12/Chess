@@ -102,7 +102,7 @@ The three settings (**Bots speak**, **You play**, **Help**) are pinned under the
 
 ### Step by step
 
-1. **Bots speak:** choose **Română** or **English**. The default is Română. This switches which 75 bots you see and the language they chat in. The coach always speaks English.
+1. **Bots speak:** choose **Română** or **English**. The default is Română. This switches which 75 bots you see and the language they chat in. The coach in a game speaks the bot's language too; Game Review and the puzzles are in English.
 2. **You play:** choose **White**, **Black** or **Random**. Random is the default, decided when the game starts. From a set position (an analysis, a lesson, the editor), the default is the side to move.
 3. **Help:** choose **On my own**, **Some help** or **Full help**. The default is whatever you used last, or **Some help** the first time. You can change it during the game.
 4. **Pick a bot.** Bots are grouped by rating (800 to 3200), coloured from green (easiest) through blue, plum and coral to gold (hardest). Each shows its face, an emoji badge and its name (no two bots look the same), your record against it, and **✓ N clean** if you've beaten it without help. **Recent opponents** at the top lists the last three you played. The list opens scrolled to your last opponent's level.
@@ -127,7 +127,7 @@ There's no separate strength slider; the bot's rating is its strength.
 - **Threat arrows:** on your turn, up to two red arrows show what the bot would do if it could move again. Only threats worth at least 10 points of win chance are drawn.
 - **Blunder check:** if the move you're about to play drops your win chance by 15 points or more, it's held back. A strip says **Before you play {move}:** with a nudge such as "Is your knight on f6 safe?". Choose **Pick another move** or **Play it anyway**. Moves that give checkmate are never held.
 - **Best-move arrow:** a green arrow on your turn shows the engine's move.
-- **Coach:** comments after moves that matter (a grade such as **Mistake**, with **Take it back**), praises good finds, and sometimes prompts you before your move ("There's a forced mate here. Can you find it?").
+- **Coach:** comments after moves that matter (a grade such as **Mistake**, with **Take it back**), praises good finds, and sometimes prompts you before your move ("There's a forced mate here. Can you find it?"). Your opponent does the coaching: its face leans in, it says something in its own voice and language, and the explanation follows in the same language. While the coach is on it doesn't gloat about your blunders. With **Bot chat** muted you get the explanation only.
 
 During the game, **Help** (or the level chip on your side of the board) opens **Help in this game**. There you can switch levels, set each aid separately (a mix shows as **Custom**), mute **Bot chat**, turn on **Auto-hide panels**, or **Resign**. The top bar reads **Serious game** on **On my own** and **Casual game** otherwise.
 

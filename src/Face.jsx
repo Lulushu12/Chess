@@ -3,7 +3,7 @@ import { faceOf } from "./faces.js";
 
 // A bot's face, drawn from the words in faces.js on a 100 x 100 grid. The mood
 // changes the eyes, brows and mouth; styles.css adds the blink and the talking.
-//   calm | happy | sad | shock | smug | think
+//   calm | happy | sad | shock | smug | think | concern
 
 const INK = "#2b211c";
 const mix = (hex, k) => {
@@ -107,7 +107,7 @@ function Eyes({ mood, is, y }) {
 function Brows({ mood, is, y, colour }) {
   // [outer lift, inner lift]: up is positive
   const [o, n] =
-    { sad: [-1.5, 2.5], shock: [3, 3], smug: [0, 0], think: [1, 2], happy: [2, 2] }[mood] || (is.has("stern") ? [2, -1.5] : [0.5, 0.5]);
+    { sad: [-1.5, 2.5], shock: [3, 3], smug: [0, 0], think: [1, 2], concern: [-0.5, 3], happy: [2, 2] }[mood] || (is.has("stern") ? [2, -1.5] : [0.5, 0.5]);
   const extra = mood === "smug" || (is.has("smirk") && mood === "calm") ? 2.5 : 0; // one brow up
   return (
     <g fill="none" stroke={colour} strokeWidth="2.300" strokeLinecap="round">
@@ -123,6 +123,7 @@ function Mouth({ mood, is, y }) {
   if (mood === "happy") shape = <path d={`M42 ${y - 1.5}H58C57.500 ${y + 6} 42.500 ${y + 6} 42 ${y - 1.5}Z`} fill="#7a2e2a" stroke="#7a2e2a" strokeLinejoin="round" />;
   else if (mood === "shock") shape = <ellipse cx="50" cy={y + 1} rx="3.200" ry="4" fill="#7a2e2a" />;
   else if (mood === "sad") shape = line(`M43.500 ${y + 3}Q50 ${y - 2.5} 56.500 ${y + 3}`);
+  else if (mood === "concern") shape = line(`M45 ${y + 1.8}Q50 ${y - 0.8} 55 ${y + 1.8}`);
   else if (mood === "smug" || is.has("smirk")) shape = line(`M44 ${y + 1}Q52 ${y + 3} 57.500 ${y - 2}`);
   else if (is.has("flat") || is.has("stern") || mood === "think") shape = line(`M44.500 ${y + 0.5}H55.500`);
   else shape = line(`M43 ${y - 0.5}Q50 ${y + 5} 57 ${y - 0.5}`);
@@ -178,7 +179,7 @@ function Person({ f, mood }) {
   );
 }
 
-const GLOW = { calm: "#7fe3ff", think: "#ffd873", happy: "#8df0a0", smug: "#8df0a0", sad: "#7a93c9", shock: "#ff8a75" };
+const GLOW = { calm: "#7fe3ff", think: "#ffd873", happy: "#8df0a0", smug: "#8df0a0", sad: "#7a93c9", shock: "#ff8a75", concern: "#ffb45e" };
 
 function Robot({ f, mood }) {
   const m = f.metal || "#a9b4c0";
@@ -204,7 +205,7 @@ function Robot({ f, mood }) {
         {f.eyes === "cross" && [42, 58].map((c) => <path key={c} d={`M${c - eye + 1} ${42 + lift}H${c + eye - 1}M${c} ${41 + lift - eye + 2}V${43 + lift + eye - 2}`} stroke={glow} strokeWidth="3" strokeLinecap="round" />)}
       </g>
       <g className="face-mouth" fill="none" stroke={glow} strokeWidth="2.200" strokeLinecap="round">
-        <path d={{ happy: "M43 53Q50 59 57 53", smug: "M44 55Q52 57 57 52", sad: "M43 57Q50 51 57 57", shock: "M46 55H54" }[mood] || "M44 55H56"} />
+        <path d={{ happy: "M43 53Q50 59 57 53", smug: "M44 55Q52 57 57 52", sad: "M43 57Q50 51 57 57", shock: "M46 55H54", concern: "M45 56.500Q50 53 55 56.500" }[mood] || "M44 55H56"} />
       </g>
       <path className="face-mouth-open" d="M42 55H46M48.500 52V58M52 53.500V56.500M55 55H58" stroke={glow} strokeWidth="2.200" strokeLinecap="round" />
     </g>

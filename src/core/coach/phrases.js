@@ -1,9 +1,11 @@
 // English wording for coach facts. Every template is original to this app.
 // Each fact type has a few phrasings; which one is used depends on the
 // position, so the same move always reads the same way but the coach doesn't
-// repeat itself across a game. Romanian can be added later as a second table.
+// repeat itself across a game. phrases.ro.js is the Romanian table, used by the
+// coach during games against Romanian bots.
 
 import { NAME } from "./board.js";
+import { PHRASES_RO } from "./phrases.ro.js";
 
 const n = (t) => NAME[t] || "piece";
 const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -155,8 +157,18 @@ function pick(key, count) {
   return h % count;
 }
 
-export function phrase(fact, key = "") {
-  const variants = PHRASES[fact.type];
+/**
+ * The English table talks about "them", the opponent. When the opponent is the
+ * one talking (a bot coaching you), that's "me".
+ */
+const MINE = { their: "my", Their: "My", them: "me", they: "I", They: "I" };
+export const fromOpponent = (text) =>
+  text.replace(/\b([Dd]evelop )?(their|Their|them|they|They)\b/g, (all, own, word) => (own ? all : MINE[word]));
+
+/** lang: "en" or "ro" when a bot says it; none for the neutral wording. */
+export function phrase(fact, key = "", lang = null) {
+  const variants = (lang === "ro" ? PHRASES_RO : PHRASES)[fact.type];
   if (!variants) return "";
-  return variants[pick(`${key}|${fact.type}`, variants.length)](fact);
+  const text = variants[pick(`${key}|${fact.type}`, variants.length)](fact);
+  return lang === "en" ? fromOpponent(text) : text;
 }
