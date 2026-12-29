@@ -158,6 +158,10 @@ A game is **clean** only if it was played on **On my own** from start to finish 
 - Takeback
 - Browsing earlier moves and branching
 - Premoves
+  - While the bot is thinking (or the blunder check is running), move as usual to queue a move. Queue as many as you like: each piece is drawn where it will land, on tinted squares, and the next premove starts from there.
+  - One plays per turn, about a tenth of a second after the bot's move. If one isn't legal by then, it and the rest are dropped.
+  - You can premove a capture on a square that's still empty, past enemy pieces, or a recapture on your own piece when the bot could take it. Pawns promote to a queen.
+  - To drop the queue, tap an empty square with nothing selected, or right-click the board. Taking back, or a blunder-check warning, also drops it. Premoves themselves skip the blunder check.
 - Game end: Review game, Rematch, New game
   - Winning a game sets off a short confetti burst over the board (a soft glow instead if your device asks for reduced motion).
 - Live AI banter

@@ -40,6 +40,38 @@ test.describe("current behaviour", () => {
     }
   });
 
+  test("premoves queue up, show where they land, play one a turn, and can be dropped", async ({ page }) => {
+    const current = {
+      id: "cur", mode: "bot", personaId: "en-3100-1", playerColor: "w", serious: false,
+      // The a-pawn runs; Black's king can't stop its first four steps.
+      startFen: "4k3/7p/8/8/8/8/P7/4K3 w - - 0 1",
+      sans: [], chat: [], cps: [0], status: "playing", result: null, createdAt: 1, muted: true,
+      help: { evalBar: false, threats: false, check: false, suggest: false, coach: false },
+    };
+    await seed(page, { current });
+    await open(page);
+    await button(page, /Resume game/).click();
+    await move(page, "a2", "a4");
+    await move(page, "a4", "a5");
+    await move(page, "a5", "a6"); // from the square the first premove lands on
+    await move(page, "a6", "a7");
+    expect((await readStore(page)).current.premoves.length).toBeGreaterThan(1);
+    await expect(page.locator(".sq.premove").first()).toBeVisible();
+    await expect
+      .poll(async () => (await readStore(page)).current.sans.filter((_, i) => i % 2 === 0), { timeout: 20_000 })
+      .toEqual(["a4", "a5", "a6", expect.stringMatching(/^a7/)]);
+    await expect(page.locator(".sq.premove")).toHaveCount(0);
+
+    // a tap on an empty square drops what's queued
+    await expect.poll(async () => (await readStore(page)).current.sans.length, { timeout: 20_000 }).toBe(8);
+    await move(page, "e1", "e2");
+    await move(page, "e2", "e3");
+    await expect(page.locator(".sq.premove")).toHaveCount(2);
+    await page.locator('[data-sq="h1"]').click();
+    await expect(page.locator(".sq.premove")).toHaveCount(0);
+    expect((await readStore(page)).current.premoves).toEqual([]);
+  });
+
   test("plates show captured pieces, and Home offers rated puzzles when nothing is due", async ({ page }) => {
     const current = {
       id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
