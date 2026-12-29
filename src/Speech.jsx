@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const MS_PER_CHAR = 18;
+/** How long a line takes to type out. */
+export const sayMs = (text) => text.length * MS_PER_CHAR + 250;
 const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**

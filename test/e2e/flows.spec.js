@@ -438,6 +438,17 @@ test.describe("current behaviour", () => {
     expect((await page.locator(".board").boundingBox()).y).toBe(top);
   });
 
+  test("the bot's face follows the game", async ({ page }) => {
+    await seed(page, { current: { ...MATE_IN_ONE, personaId: "en-1300-2" } });
+    await open(page);
+    await page.getByText(/Resume game/).click();
+    const face = page.locator(".plate-ava .face");
+    await expect(face).toHaveAttribute("data-mood", "calm");
+    await move(page, "h5", "f7");
+    await expect(face).toHaveAttribute("data-mood", "sad");
+    await expect(page.locator(".end-ava .face svg")).toBeVisible();
+  });
+
   test("a reviewed game isn't behind the next one", async ({ page }) => {
     await seed(page, { current: MATE_IN_ONE });
     await open(page);

@@ -3,6 +3,7 @@ import { Chess } from "chess.js";
 import { IS_NATIVE } from "./platform.js";
 import { getPersona } from "./personas.js";
 import MiniBoard from "./MiniBoard.jsx";
+import Face from "./Face.jsx";
 import { newBotGame, lastBotGame } from "./botGame.js";
 import { presetFlags, presetName, presetOf, helpOf } from "./helpLevels.js";
 import { getRating, dueItems } from "./puzzledb.js";
@@ -121,7 +122,7 @@ export default function Home({ store, setStore, nav }) {
         <button type="button" className="card hometile hue-plum" onClick={() => nav("play", { pick: true })}>
           <span className="ht-row">
             <Bot aria-hidden="true" />
-            <span className="ht-num ht-ava">{recentPersona?.avatar || ""}</span>
+            <span className="ht-ava">{recentPersona && <Face persona={recentPersona} />}</span>
           </span>
           <span className="ht-lbl">Play bots</span>
           <span className="ht-sub">
@@ -233,7 +234,7 @@ function AgainHero({ game, store, onPlay }) {
         </button>
       </div>
       <div className="hero-say">
-        <span className="hero-ava" aria-hidden="true">{persona.avatar}</span>
+        <span className="hero-ava"><Face persona={persona} mood={won ? "smug" : "calm"} prop /></span>
         <p>{dare}</p>
       </div>
     </div>

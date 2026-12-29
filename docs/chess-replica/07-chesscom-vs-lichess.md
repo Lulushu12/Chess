@@ -30,6 +30,8 @@ Date: 2026-12-29. Asked for: "more lively", from an audit of the two.
 5. **Button tiers:** main = solid accent, secondary (Rematch) = solid dark accent, minor = grey, destructive = red.
 6. **Short motion only when something happens.** All of it is off when the phone asks for reduced motion.
 
+7. **Every bot has a drawn face** (added after the first version), with its emoji kept as a badge. Moods follow the board only, never the evaluation.
+
 ## Left out on purpose
 
 - **Pop-ups before a section, ads, streak nagging.** Interruptions cost 0.84★ and dark patterns 1.50★ in your study.

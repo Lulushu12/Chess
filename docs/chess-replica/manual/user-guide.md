@@ -105,7 +105,7 @@ The three settings (**Bots speak**, **You play**, **Help**) are pinned under the
 1. **Bots speak:** choose **Română** or **English**. The default is Română. This switches which 75 bots you see and the language they chat in. The coach always speaks English.
 2. **You play:** choose **White**, **Black** or **Random**. Random is the default, decided when the game starts. From a set position (an analysis, a lesson, the editor), the default is the side to move.
 3. **Help:** choose **On my own**, **Some help** or **Full help**. The default is whatever you used last, or **Some help** the first time. You can change it during the game.
-4. **Pick a bot.** Bots are grouped by rating (800 to 3200), coloured from green (easiest) through blue, plum and coral to gold (hardest). Each shows its emoji and name (no two bots in the same language share an emoji), your record against it, and **✓ N clean** if you've beaten it without help. **Recent opponents** at the top lists the last three you played. The list opens scrolled to your last opponent's level.
+4. **Pick a bot.** Bots are grouped by rating (800 to 3200), coloured from green (easiest) through blue, plum and coral to gold (hardest). Each shows its face, an emoji badge and its name (no two bots look the same), your record against it, and **✓ N clean** if you've beaten it without help. **Recent opponents** at the top lists the last three you played. The list opens scrolled to your last opponent's level.
 5. **Tapping a bot starts the game immediately.** There's no confirm step.
 
 ### Strength
@@ -163,6 +163,7 @@ A game is **clean** only if it was played on **On my own** from start to finish 
   - You can premove a capture on a square that's still empty, past enemy pieces, or a recapture on your own piece when the bot could take it. A pawn premoved to the last rank asks what it becomes. If the bot answers while you're choosing, your choice still plays; if it takes the pawn, the choice closes.
   - To drop the queue, tap **✕ Cancel premoves** next to your name (it takes the help level's place while moves are queued), tap an empty square with nothing selected, or right-click the board. Taking back, or a blunder-check warning, also drops it. Premoves themselves skip the blunder check.
 - What the bot says appears in a speech bubble under its name, typed out letter by letter.
+- The bot's face reacts: it looks away while thinking, is startled by a check or when you take a piece, smirks when it does the same to you, and is sad or happy at the end. It only goes by what's on the board, never the engine's view, so it gives nothing away in a clean game.
 - Game end: Review game, Rematch, New game
   - A result card says **You won**, **You lost** or **Draw**, how it ended, and your record against that bot.
   - Winning a game sets off a short confetti burst over the board (a soft glow instead if your device asks for reduced motion).

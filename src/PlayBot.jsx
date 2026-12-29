@@ -19,7 +19,9 @@ import { legalDests, promotionCheck, startPly, materialBalance, capturedPieces }
 import { threatsFromProbe } from "./core/threats.js";
 import { HELP_PRESETS, DEFAULT_PRESET, HELP_SWITCHES, SWITCH_LABELS, presetFlags, presetOf, presetName, helpOf, isSerious } from "./helpLevels.js";
 import Sheet from "./Sheet.jsx";
-import Speech from "./Speech.jsx";
+import Speech, { sayMs } from "./Speech.jsx";
+import Face from "./Face.jsx";
+import { moodAfter } from "./mood.js";
 import { liveCoachNote, hintIdea, blunderCheck, tacticPrompt } from "./core/coach/live.js";
 import { CLASSIFICATIONS } from "./review.js";
 
@@ -146,7 +148,7 @@ function BotPicker({ store, setStore, nav, view }) {
               const rec = store.botRecords[p.id];
               return (
                 <button key={p.id} className="botmini" title={p.tagline} onClick={() => start(p)}>
-                  <span className="bm-avatar">{p.avatar}</span>
+                  <span className="bm-avatar"><Face persona={p} prop /></span>
                   <span className="bm-name">{p.name}</span>
                   {p.tagline && <span className="bm-tag">{p.tagline}</span>}
                   <span className="bm-rec">
@@ -174,7 +176,7 @@ function BotPicker({ store, setStore, nav, view }) {
                 const rec = store.botRecords[p.id];
                 return (
                   <button key={p.id} className="botmini" title={p.tagline} onClick={() => start(p)}>
-                    <span className="bm-avatar">{p.avatar}</span>
+                    <span className="bm-avatar"><Face persona={p} prop /></span>
                     <span className="bm-name">{p.name}</span>
                   {p.tagline && <span className="bm-tag">{p.tagline}</span>}
                     {rec && <span className="bm-rec">{wdl(rec)}</span>}
@@ -947,6 +949,21 @@ function BotGame({ store, setStore, nav }) {
   const toggleChat = () =>
     setStore((s) => (s.current && s.current.id === g.id ? { ...s, current: { ...s.current, muted: !s.current.muted } } : s));
   const lastSay = g.muted ? null : g.chat[g.chat.length - 1];
+  // The bot's face. It reacts to what's on the board, never to the engine's
+  // opinion of it: that would be a hint in an "On my own" game.
+  const mood = useMemo(
+    () => moodAfter(chess, g.playerColor, over ? outcome : null),
+    [chess, g.playerColor, over, outcome]
+  );
+  const saidAt = useRef(g.chat.length); // lines already there when the screen opened
+  const [talking, setTalking] = useState(false);
+  useEffect(() => {
+    if (g.muted || g.chat.length <= saidAt.current) return undefined;
+    saidAt.current = g.chat.length;
+    setTalking(true);
+    const timer = setTimeout(() => setTalking(false), sayMs(g.chat[g.chat.length - 1].text));
+    return () => clearTimeout(timer);
+  }, [g.chat, g.muted]);
   // Never hidden: the blunder check (you have to answer it), the end of the
   // game, and browsing an earlier move.
   const hideNow = autoHide && panelsHidden && !over && !nudge && viewPly == null;
@@ -962,8 +979,9 @@ function BotGame({ store, setStore, nav }) {
       {!engineReady && <div className="enginebanner">{ENGINE_LOADING}</div>}
 
       <div className="plate">
-        {/* keyed by line, so the avatar hops each time the bot speaks */}
-        <span key={g.chat.length} className={"plate-ava bot" + (lastSay ? " talking" : "")}>{persona.avatar}</span>
+        <span className={"plate-ava bot" + (talking ? " talking" : "")}>
+          <Face persona={persona} mood={mood} talking={talking} prop />
+        </span>
         <div className="plate-who">
           <div className="plate-name">{persona.name}</div>
           <div className="plate-sub">
@@ -1075,7 +1093,7 @@ function BotGame({ store, setStore, nav }) {
       {over ? (
         <div className={"gameend " + outcome}>
           <div className="endcard">
-            <span className="end-ava" aria-hidden="true">{persona.avatar}</span>
+            <span className="end-ava"><Face persona={persona} mood={mood} /></span>
             <div>
               <div className="end-h">{{ won: "You won", lost: "You lost", drawn: "Draw" }[outcome]}</div>
               <div className="end-s">

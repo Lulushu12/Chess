@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Face from "./Face.jsx";
 import { useBackGuard } from "@shared/useHistoryNav.js";
 
 // Left/right arrow keys navigate moves wherever a board screen mounts this.
@@ -103,7 +104,7 @@ export function PersonaCard({ persona, record, onClick, small }) {
   const rec = record || { w: 0, l: 0, d: 0 };
   return (
     <button className={"personacard" + (small ? " small" : "")} onClick={onClick}>
-      <span className="pc-avatar">{persona.avatar}</span>
+      <span className="pc-avatar"><Face persona={persona} prop /></span>
       <span className="pc-main">
         <span className="pc-name">{persona.name}</span>
         <span className="pc-sub">
