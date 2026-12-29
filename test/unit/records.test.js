@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { addResult, wdl, cleanWins, assistLabel } from "../../src/records.js";
+import { addResult, wdl, cleanWins, assistLabel, recordLine } from "../../src/records.js";
 
 describe("bot records, clean and assisted", () => {
   it("counts a result in the total and in its side", () => {
@@ -21,5 +21,13 @@ describe("bot records, clean and assisted", () => {
   it("says why a game was assisted", () => {
     expect(assistLabel(null)).toBeNull();
     expect(assistLabel("hint")).toBe("you took a hint");
+  });
+});
+
+describe("recordLine", () => {
+  it("says the record in words, without the zeroes", () => {
+    expect(recordLine({ w: 4, d: 0, l: 2 })).toBe("4 won, 2 lost");
+    expect(recordLine({ w: 1, d: 1, l: 1 })).toBe("1 won, 1 drawn, 1 lost");
+    expect(recordLine(undefined)).toBe("first game");
   });
 });

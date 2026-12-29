@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS = {
   arrowColors: { hint: "#15803d", plan: "#e58f2a", threat: "#d02a2a" },
   botLang: "ro", // bot roster language: "ro" | "en"
   sounds: true,
+  chatSound: false, // a blip when a bot says something
   haptics: true,
   evalBar: true, // default for casual games; serious mode always hides it
   animMs: 200, // piece-slide animation duration; 0 = instant, no animation

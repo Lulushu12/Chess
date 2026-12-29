@@ -65,7 +65,7 @@ export default function Home({ store, setStore, nav }) {
       )}
 
       <div className="hometiles">
-        <button type="button" className="card hometile" onClick={() => nav("puzzles", { set: "daily" })}>
+        <button type="button" className="card hometile hue-gold" onClick={() => nav("puzzles", { set: "daily" })}>
           <span className="ht-row">
             <CalendarDays aria-hidden="true" />
             <span className="ht-num">
@@ -77,7 +77,7 @@ export default function Home({ store, setStore, nav }) {
           <span className="ht-sub">{dailyStatus(store, today)}</span>
         </button>
         {due ? (
-          <button type="button" className="card hometile" onClick={() => nav("puzzles", { set: "due" })}>
+          <button type="button" className="card hometile hue-coral" onClick={() => nav("puzzles", { set: "due" })}>
             <span className="ht-row">
               <Repeat aria-hidden="true" />
               <span className="ht-num">{due}</span>
@@ -88,7 +88,7 @@ export default function Home({ store, setStore, nav }) {
         ) : (
           // Nothing due: a tile that says 0 is dead weight, so offer rated
           // puzzles in its place until a missed puzzle comes back.
-          <button type="button" className="card hometile" onClick={() => nav("puzzles", { set: "mix" })}>
+          <button type="button" className="card hometile hue-coral" onClick={() => nav("puzzles", { set: "mix" })}>
             <span className="ht-row">
               <Target aria-hidden="true" />
               <span className="ht-num">{rating.r}</span>
@@ -99,7 +99,7 @@ export default function Home({ store, setStore, nav }) {
         )}
         <button
           type="button"
-          className="card hometile"
+          className="card hometile hue-blue"
           onClick={() => nav("lessons", next && next !== "all" ? { lessonId: next.lesson.id } : {})}
         >
           <span className="ht-row">
@@ -118,7 +118,7 @@ export default function Home({ store, setStore, nav }) {
           <span className="ht-lbl">Next lesson</span>
           <span className="ht-sub">{next === "all" ? "all done" : next ? next.lesson.title : " "}</span>
         </button>
-        <button type="button" className="card hometile" onClick={() => nav("play", { pick: true })}>
+        <button type="button" className="card hometile hue-plum" onClick={() => nav("play", { pick: true })}>
           <span className="ht-row">
             <Bot aria-hidden="true" />
             <span className="ht-num ht-ava">{recentPersona?.avatar || ""}</span>
@@ -135,21 +135,21 @@ export default function Home({ store, setStore, nav }) {
       <div className="homesection">Everything else</div>
       <div className="card homelist">
         {[
-          [Puzzle, `Puzzles · rating ${rating.r}`, () => nav("puzzles")],
-          [Handshake, "Pass & play", () => nav("passplay", { setup: true })],
-          [Timer, clockLabel, () => nav("clock")],
-          [GraduationCap, "Lessons", () => nav("lessons")],
-          [BookOpen, "Openings", () => nav("openings")],
-          [Microscope, "Analysis", () => nav("analysis")],
-          [Archive, "Game archive", () => nav("archive")],
-          [ChartLine, "Stats", () => nav("stats")],
-          [Download, "Import games", () => nav("review", { importing: true })],
-          [Landmark, "Pro games", () => nav("games")],
-          [Pencil, "Custom position", () => nav("editor")],
-          [Swords, "Engine match", () => nav("enginematch")],
-          [Settings, "Settings & themes", () => nav("settings")],
-        ].map(([Icon, label, go]) => (
-          <button key={label} type="button" className="homerow" onClick={go}>
+          [Puzzle, `Puzzles · rating ${rating.r}`, () => nav("puzzles"), "coral"],
+          [Handshake, "Pass & play", () => nav("passplay", { setup: true }), "plum"],
+          [Timer, clockLabel, () => nav("clock"), "gold"],
+          [GraduationCap, "Lessons", () => nav("lessons"), "blue"],
+          [BookOpen, "Openings", () => nav("openings"), "blue"],
+          [Microscope, "Analysis", () => nav("analysis"), "green"],
+          [Archive, "Game archive", () => nav("archive"), "green"],
+          [ChartLine, "Stats", () => nav("stats"), "green"],
+          [Download, "Import games", () => nav("review", { importing: true }), "green"],
+          [Landmark, "Pro games", () => nav("games"), "blue"],
+          [Pencil, "Custom position", () => nav("editor"), "plum"],
+          [Swords, "Engine match", () => nav("enginematch"), "plum"],
+          [Settings, "Settings & themes", () => nav("settings"), "none"],
+        ].map(([Icon, label, go, hue]) => (
+          <button key={label} type="button" className={"homerow hue-" + hue} onClick={go}>
             <Icon aria-hidden="true" />
             <span>{label}</span>
             <ChevronRight aria-hidden="true" className="chev" />
@@ -213,19 +213,28 @@ function AgainHero({ game, store, onPlay }) {
   const pos = useMemo(() => replay(game.startFen, game.sans), [game.startFen, game.sans]);
   const persona = getPersona(game.personaId);
   const won = game.result !== "1/2-1/2" && (game.result === "1-0") === (game.playerColor === "w");
+  // The bot asks for the rematch in its own words.
+  const [dare] = useState(() => {
+    const lines = persona.lines.greeting;
+    return lines[Math.floor(Math.random() * lines.length)];
+  });
   const outcome = game.result === "1/2-1/2" ? "Drawn" : won ? "Won" : "Lost";
   return (
     <div className="card hero">
       <MiniBoard fen={pos.fen} orientation={game.playerColor} lastMove={pos.lastMove} settings={store.settings} label="Your last game" />
       <div className="hero-body">
         <div className="hero-k">Last game: {outcome.toLowerCase()}</div>
-        <div className="hero-h">Play again vs {persona.name} {persona.avatar}</div>
+        <div className="hero-h">Play again vs {persona.name}</div>
         <div className="hero-s">
           {persona.elo} · {wdl(store.botRecords[persona.id])} · {presetName(store.settings.helpPreset || "some")}
         </div>
         <button type="button" className="bigbtn herobtn" onClick={onPlay}>
           <Play aria-hidden="true" /> Play again
         </button>
+      </div>
+      <div className="hero-say">
+        <span className="hero-ava" aria-hidden="true">{persona.avatar}</span>
+        <p>{dare}</p>
       </div>
     </div>
   );

@@ -14,6 +14,9 @@ export function addResult(rec, outcome, assist) {
 }
 
 export const wdl = (r) => `${r?.w || 0}-${r?.d || 0}-${r?.l || 0}`;
+/** "4 won, 1 drawn, 2 lost", leaving out the zeroes. */
+export const recordLine = (r) =>
+  [[r?.w, "won"], [r?.d, "drawn"], [r?.l, "lost"]].filter(([n]) => n).map(([n, word]) => `${n} ${word}`).join(", ") || "first game";
 export const cleanWins = (rec) => rec?.clean?.w || 0;
 
 /** Why a game counts as assisted, in words, or null when it's clean. */

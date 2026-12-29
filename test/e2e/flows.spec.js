@@ -72,6 +72,43 @@ test.describe("current behaviour", () => {
     expect((await readStore(page)).current.premoves).toEqual([]);
   });
 
+  const PAWN_RUN = {
+    id: "cur", mode: "bot", personaId: "en-3100-1", playerColor: "w", serious: false,
+    startFen: "4k3/7p/P7/8/8/8/8/4K3 w - - 0 1",
+    sans: [], chat: [], cps: [0], status: "playing", result: null, createdAt: 1, muted: true,
+    help: { evalBar: false, threats: false, check: false, suggest: false, coach: false },
+  };
+  const sans = async (page) => (await readStore(page)).current.sans;
+
+  test("a premoved promotion asks for the piece, and outlasts the bot's reply", async ({ page }) => {
+    await seed(page, { current: PAWN_RUN });
+    await open(page);
+    await button(page, /Resume game/).click();
+    await move(page, "a6", "a7");
+    await move(page, "a7", "a8");
+    const picker = page.getByRole("dialog", { name: "Promote to" });
+    await expect(picker).toBeVisible();
+    await expect.poll(async () => (await sans(page)).length).toBe(2); // the bot has answered
+    await picker.getByRole("button", { name: "Knight" }).click();
+    await expect.poll(async () => (await sans(page))[2]).toMatch(/^a8=N/);
+    await expect(picker).toHaveCount(0);
+  });
+
+  test("Cancel premoves drops the queue and gives the help level its place back", async ({ page }) => {
+    await seed(page, { current: PAWN_RUN });
+    await open(page);
+    await button(page, /Resume game/).click();
+    await move(page, "a6", "a7");
+    await move(page, "e1", "e2");
+    await move(page, "e2", "e3");
+    await move(page, "e3", "e4");
+    await button(page, /Cancel( \d)? premoves?/).click();
+    await expect(page.locator(".sq.premove")).toHaveCount(0);
+    await expect(page.locator(".plate-chip")).toHaveText("On my own");
+    expect((await readStore(page)).current.premoves).toEqual([]);
+    expect(await sans(page)).not.toContain("Ke4");
+  });
+
   test("plates show captured pieces, and Home offers rated puzzles when nothing is due", async ({ page }) => {
     const current = {
       id: "cur", mode: "bot", personaId: "x", playerColor: "w", serious: false, startFen: null,
@@ -164,6 +201,18 @@ test.describe("current behaviour", () => {
     await expect(firstLevel.locator(".bm-tag").first()).toBeVisible();
   });
 
+  test("the sound for bot chat is off until you turn it on", async ({ page }) => {
+    await seed(page, null);
+    await open(page);
+    await button(page, /Settings & themes/).click();
+    await page.locator("summary", { hasText: /^Game$/ }).click();
+    const chat = page.getByRole("switch", { name: "Sound when a bot talks" });
+    await expect(chat).toHaveAttribute("aria-checked", "false");
+    await chat.click();
+    await expect(chat).toHaveAttribute("aria-checked", "true");
+    expect((await readStore(page)).settings.chatSound).toBe(true);
+  });
+
   test("the first tap loads every recorded sound", async ({ page }) => {
     const loaded = new Set();
     page.on("response", (r) => {
@@ -174,7 +223,7 @@ test.describe("current behaviour", () => {
     await open(page);
     await button(page, /^Analysis/).click();
     await expect.poll(() => [...loaded].sort(), { timeout: 15_000 }).toEqual(
-      ["capture", "chat", "check", "move", "move2", "promote", "win", "wrong"]
+      ["capture", "chat", "check", "move", "move2", "win", "wrong"]
     );
   });
 
@@ -344,6 +393,8 @@ test.describe("current behaviour", () => {
     await page.getByText(/Resume game/).click();
     await move(page, "h5", "f7");
     await expect(page.locator(".endnote")).toHaveText("Counted as a clean game: no help, hints or takebacks.");
+    await expect(page.locator(".endcard")).toContainText("You won");
+    await expect(page.locator(".endcard")).toContainText("by checkmate · 1 won against");
     let s = await readStore(page);
     const rec = Object.values(s.botRecords)[0];
     expect(rec).toMatchObject({ w: 1, clean: { w: 1 } });
@@ -372,6 +423,19 @@ test.describe("current behaviour", () => {
     await expect(page.locator(".hero")).toContainText("Last game: lost");
     await expect(page.getByText(/Resume game/)).toHaveCount(0);
     expect(await depth()).toBe(0); // back on the first Home: the next back leaves the app
+  });
+
+  test("a bot greets you in a bubble that types out without moving the board", async ({ page }) => {
+    await seed(page, { current: { ...MATE_IN_ONE, muted: false } });
+    await open(page);
+    await page.getByText(/Resume game/).click();
+    const say = page.locator(".plate-say");
+    await expect(say).not.toHaveClass(/empty/);
+    const top = (await page.locator(".board").boundingBox()).y;
+    const line = await say.locator(".sr-only").textContent();
+    expect(line.length).toBeGreaterThan(5);
+    await expect(say.locator(".untyped")).toHaveText("");
+    expect((await page.locator(".board").boundingBox()).y).toBe(top);
   });
 
   test("a reviewed game isn't behind the next one", async ({ page }) => {

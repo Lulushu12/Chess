@@ -350,7 +350,7 @@ function Game({ store, setStore, nav }) {
               Save & close
             </button>
             <button
-              className="linkbtn"
+              className="bigbtn secondary"
               onClick={() => {
                 save();
                 setStore((s) => ({

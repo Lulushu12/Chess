@@ -189,6 +189,11 @@ export default function Settings({ store, setStore, nav, fonts = [], setFonts = 
         <SettingRow label="Sounds">
           <Toggle checked={store.settings.sounds} onChange={(v) => set({ sounds: v })} />
         </SettingRow>
+        {store.settings.sounds && (
+          <SettingRow label="Sound when a bot talks">
+            <Toggle label="Sound when a bot talks" checked={store.settings.chatSound} onChange={(v) => set({ chatSound: v })} />
+          </SettingRow>
+        )}
         <SettingRow label="Haptics">
           <Toggle checked={store.settings.haptics} onChange={(v) => set({ haptics: v })} />
         </SettingRow>

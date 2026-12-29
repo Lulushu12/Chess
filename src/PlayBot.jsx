@@ -10,7 +10,7 @@ import { getEngine, cpWhite, nullMoveFen } from "./engine.js";
 import { chooseBotMove } from "./bot.js";
 import { detectEvents, pickLine, pickLineWithEvent, aiReact, recentMoves } from "./chat.js";
 import { findOpening } from "./openings.js";
-import { play as sfx, buzz } from "./audio.js";
+import { play as sfx, playChat, buzz } from "./audio.js";
 import { ENGINE_LOADING } from "./platform.js";
 import { useConfirm } from "@shared/ui.jsx";
 import { useWakeLock } from "@shared/useWakeLock.js";
@@ -19,14 +19,18 @@ import { legalDests, promotionCheck, startPly, materialBalance, capturedPieces }
 import { threatsFromProbe } from "./core/threats.js";
 import { HELP_PRESETS, DEFAULT_PRESET, HELP_SWITCHES, SWITCH_LABELS, presetFlags, presetOf, presetName, helpOf, isSerious } from "./helpLevels.js";
 import Sheet from "./Sheet.jsx";
+import Speech from "./Speech.jsx";
 import { liveCoachNote, hintIdea, blunderCheck, tacticPrompt } from "./core/coach/live.js";
 import { CLASSIFICATIONS } from "./review.js";
+
+// One colour per strength band in the picker.
+const bandHue = (elo) => (elo < 1300 ? "green" : elo < 1800 ? "blue" : elo < 2300 ? "plum" : elo < 2800 ? "coral" : "gold");
 
 const AUTOHIDE_MS = 4000;
 // How long the bot's move is on the board before a premove answers it.
 const PREMOVE_MS = 100;
 const NO_PREMOVES = [];
-import { addResult, wdl, cleanWins, assistLabel } from "./records.js";
+import { addResult, wdl, cleanWins, assistLabel, recordLine } from "./records.js";
 import { newBotGame } from "./botGame.js";
 import { Lightbulb, MessageSquare, SlidersHorizontal, Undo2 } from "lucide-react";
 
@@ -163,7 +167,7 @@ function BotPicker({ store, setStore, nav, view }) {
         const bots = roster.filter((p) => p.elo === elo);
         if (bots.length === 0) return null;
         return (
-          <div key={elo} className="levelblock" ref={(el) => (levelRefs.current[elo] = el)}>
+          <div key={elo} className={"levelblock hue-" + bandHue(elo)} ref={(el) => (levelRefs.current[elo] = el)}>
             <div className="levelhead">{elo}</div>
             <div className="botgrid">
               {bots.map((p) => {
@@ -721,7 +725,7 @@ function BotGame({ store, setStore, nav }) {
     gate.queued = null;
     if (mutedRef.current || g.status !== "playing") return;
     gate.lastPly = q.ply;
-    sfx(store, "chat");
+    playChat(store);
     pushChat(q.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.sans.length, g.status]);
@@ -786,7 +790,7 @@ function BotGame({ store, setStore, nav }) {
     }
     gate.queued = null;
     gate.lastPly = ply;
-    sfx(store, "chat");
+    playChat(store);
     pushChat(text);
   }
 
@@ -936,6 +940,7 @@ function BotGame({ store, setStore, nav }) {
   const cp =
     viewPly == null ? liveCp : viewEval?.fen === shownFen ? viewEval.cp : (g.cps[viewPly + 1] ?? liveCp);
   const over = g.status === "over";
+  const outcome = g.result === "1/2-1/2" ? "drawn" : (g.result === "1-0") === (g.playerColor === "w") ? "won" : "lost";
   const askResign = () => confirm({ title: "Resign this game?", confirmLabel: "Resign", danger: true });
   useGameBackGuard(g.status === "playing" && g.sans.length > 0, askResign, () => finishGame(true));
 
@@ -957,7 +962,8 @@ function BotGame({ store, setStore, nav }) {
       {!engineReady && <div className="enginebanner">{ENGINE_LOADING}</div>}
 
       <div className="plate">
-        <span className="plate-ava">{persona.avatar}</span>
+        {/* keyed by line, so the avatar hops each time the bot speaks */}
+        <span key={g.chat.length} className={"plate-ava bot" + (lastSay ? " talking" : "")}>{persona.avatar}</span>
         <div className="plate-who">
           <div className="plate-name">{persona.name}</div>
           <div className="plate-sub">
@@ -967,11 +973,7 @@ function BotGame({ store, setStore, nav }) {
         <Captured pieces={lost[g.playerColor]} color={g.playerColor} set={store.settings.pieces} />
         {!playerTurn && g.status === "playing" && <span className="thinking">thinking…</span>}
       </div>
-      {!g.muted && (
-        <div className={"plate-say" + (lastSay ? "" : " empty")} aria-live="polite">
-          {lastSay ? lastSay.text : ""}
-        </div>
-      )}
+      {!g.muted && <Speech text={lastSay?.text} />}
 
       <div className="boardrow" ref={boardRowRef}>
         {help.evalBar && <EvalBar cp={cp} orientation={g.playerColor} />}
@@ -1008,9 +1010,17 @@ function BotGame({ store, setStore, nav }) {
           </div>
         </div>
         <Captured pieces={lost[botColor]} color={botColor} set={store.settings.pieces} />
-        <button type="button" className="plate-chip" onClick={() => setHelpOpen(true)}>
-          {presetName(helpPreset)}
-        </button>
+        {/* Not in the action bar: a tap that lands just after the last premove
+            plays would hit Hint or Takeback and make the game assisted. */}
+        {premoves.length > 0 ? (
+          <button type="button" className="plate-chip danger" onClick={clearPremoves}>
+            ✕ Cancel {premoves.length === 1 ? "premove" : `${premoves.length} premoves`}
+          </button>
+        ) : (
+          <button type="button" className="plate-chip" onClick={() => setHelpOpen(true)}>
+            {presetName(helpPreset)}
+          </button>
+        )}
       </div>
 
       {nudge && !over ? (
@@ -1063,7 +1073,17 @@ function BotGame({ store, setStore, nav }) {
       <MoveList sans={g.sans} activePly={viewPly ?? g.sans.length - 1} onTap={setViewPly} />
 
       {over ? (
-        <div className="gameend">
+        <div className={"gameend " + outcome}>
+          <div className="endcard">
+            <span className="end-ava" aria-hidden="true">{persona.avatar}</span>
+            <div>
+              <div className="end-h">{{ won: "You won", lost: "You lost", drawn: "Draw" }[outcome]}</div>
+              <div className="end-s">
+                {g.reason ? `by ${g.reason} · ` : ""}
+                {recordLine(store.botRecords[persona.id])} against {persona.name}
+              </div>
+            </div>
+          </div>
           <p className="hint small endnote">
             {g.assist ? `Counted as assisted: ${assistLabel(g.assist)}.` : "Counted as a clean game: no help, hints or takebacks."}
           </p>

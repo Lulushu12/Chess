@@ -78,7 +78,7 @@ export function PuzzleHome({ store, nav }) {
     <div className="page listpage">
       <TopBar title="Puzzles" sub={`Your puzzle rating: ${rating.r}${rating.n < 10 ? " (provisional)" : ""}`} onBack={() => nav("home")} />
 
-      <button className="card lessonrow dailycard" onClick={() => nav("puzzles", { set: "daily" })}>
+      <button className="card lessonrow feature hue-gold dailycard" onClick={() => nav("puzzles", { set: "daily" })}>
         <div className="lr-main">
           <div className="lr-title"><CalendarDays aria-hidden="true" />Daily puzzle</div>
           <div className="lr-sum">{dailyStatus(store, todayKey())}</div>
@@ -97,7 +97,7 @@ export function PuzzleHome({ store, nav }) {
         </button>
       )}
 
-      <button className="card lessonrow" onClick={() => nav("puzzles", { set: "mix" })}>
+      <button className="card lessonrow feature hue-coral" onClick={() => nav("puzzles", { set: "mix" })}>
         <div className="lr-main">
           <div className="lr-title"><Target aria-hidden="true" />Rated puzzles</div>
           <div className="lr-sum">Picked near your rating from every set</div>
@@ -106,13 +106,13 @@ export function PuzzleHome({ store, nav }) {
       </button>
 
       <div className="moderow">
-        <button className="card lessonrow" onClick={() => nav("puzzles", { set: "rush" })}>
+        <button className="card lessonrow feature hue-plum" onClick={() => nav("puzzles", { set: "rush" })}>
           <div className="lr-main">
             <div className="lr-title"><Timer aria-hidden="true" />Puzzle Rush</div>
             <div className="lr-sum">3 minutes, 3 strikes · best {bests.rush || 0}</div>
           </div>
         </button>
-        <button className="card lessonrow" onClick={() => nav("puzzles", { set: "streak" })}>
+        <button className="card lessonrow feature hue-green" onClick={() => nav("puzzles", { set: "streak" })}>
           <div className="lr-main">
             <div className="lr-title"><Flame aria-hidden="true" />Streak</div>
             <div className="lr-sum">Until the first miss · best {bests.streak || 0}</div>
@@ -120,7 +120,7 @@ export function PuzzleHome({ store, nav }) {
         </button>
       </div>
 
-      <button className="card lessonrow" onClick={() => nav("puzzles", { set: "blunders" })}>
+      <button className="card lessonrow feature hue-blue" onClick={() => nav("puzzles", { set: "blunders" })}>
         <div className="lr-main">
           <div className="lr-title"><Puzzle aria-hidden="true" />My blunders</div>
           <div className="lr-sum">
@@ -143,7 +143,7 @@ export function PuzzleHome({ store, nav }) {
           return (
             <button
               key={t.key}
-              className="card lessonrow"
+              className={"card lessonrow level hue-" + LEVEL_HUES[t.key]}
               onClick={() => nav("puzzles", { set: t.key })}
             >
               <div className="lr-main">
@@ -166,6 +166,9 @@ export function PuzzleHome({ store, nav }) {
     </div>
   );
 }
+
+// easy to hard, the same order of colours as the bot picker
+const LEVEL_HUES = { starter: "green", easy: "blue", medium: "plum", hard: "coral", brutal: "red", expert: "gold" };
 
 // ── Tier trainer ─────────────────────────────────────────────────────────────
 

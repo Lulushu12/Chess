@@ -129,6 +129,7 @@ export const BOARD_THEMES = {
   ebony: { light: "#c9c2b2", dark: "#33291f", tex: "speckle", name: "Ebony" },
 };
 
+const PROMOTIONS = [["q", "Queen"], ["r", "Rook"], ["b", "Bishop"], ["n", "Knight"]];
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 function squareName(fileIdx, rankIdx) {
@@ -287,7 +288,7 @@ export default function Board({
 }) {
   const colorsArrow = { ...DEFAULT_ARROW_COLORS, ...(arrowColors || {}) };
   const [selected, setSelected] = useState(null);
-  const [pendingPromo, setPendingPromo] = useState(null); // {from,to}
+  const [pendingPromo, setPendingPromo] = useState(null); // {from, to, code, pre}
   const [shapes, setShapes] = useState([]); // {from,to}; from===to → circle
   const [drawFrom, setDrawFrom] = useState(null);
   const [dragTo, setDragTo] = useState(null); // live preview while drawing
@@ -308,7 +309,7 @@ export default function Board({
   const [dragging, setDragging] = useState(null); // {from, code}
   const touch = useRef(null);
   const suppressClick = useRef(false);
-  const queued = premoves?.length ? premoves.map((m) => m.from + m.to).join() : "";
+  const queued = premoves?.length ? premoves.map((m) => m.from + m.to + (m.promotion || "")).join() : "";
   const pieces = useMemo(
     () => applyPremoves(piecesOf(fen), premoves, premoveColor),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -352,13 +353,25 @@ export default function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen]);
 
+  // The bot can answer while you're choosing what a premoved pawn becomes. The
+  // choice still goes in the queue; only losing the pawn or the game ends it.
+  const canMove = !!moveDests;
+  useEffect(() => {
+    setPendingPromo((p) => (p && canMove && pieces[p.from] === p.code ? p : null));
+  }, [pieces, canMove]);
+  const promote = (kind) => {
+    const { from, to, pre } = pendingPromo;
+    (pre ? onPremove : onMove)(from, to, kind);
+    setPendingPromo(null);
+  };
+
   const commit = (from, to) => {
+    const code = pieces[from];
     if (isPre) {
-      const code = pieces[from];
-      const promo = code?.[1] === "P" && (to[1] === "8" || to[1] === "1") ? "q" : undefined;
-      onPremove(from, to, promo);
+      if (code?.[1] === "P" && (to[1] === "8" || to[1] === "1")) setPendingPromo({ from, to, code, pre: true });
+      else onPremove(from, to);
     } else if (needsPromotion && needsPromotion(from, to)) {
-      setPendingPromo({ from, to });
+      setPendingPromo({ from, to, code });
     } else {
       onMove(from, to);
     }
@@ -670,21 +683,16 @@ export default function Board({
 
       {pendingPromo && (
         <div className="promo-overlay" onClick={() => setPendingPromo(null)}>
-          <div className="promo-box" onClick={(e) => e.stopPropagation()}>
-            {["q", "r", "b", "n"].map((p) => {
-              const color = fen.split(" ")[1] === "w" ? "w" : "b";
-              return (
-                <button
-                  key={p}
-                  className="promo-piece"
-                  onClick={() => {
-                    onMove(pendingPromo.from, pendingPromo.to, p);
-                    setPendingPromo(null);
-                  }}
-                  dangerouslySetInnerHTML={{ __html: svgs[color + p.toUpperCase()] }}
-                />
-              );
-            })}
+          <div className="promo-box" role="dialog" aria-label="Promote to" onClick={(e) => e.stopPropagation()}>
+            {PROMOTIONS.map(([kind, name]) => (
+              <button
+                key={kind}
+                className="promo-piece"
+                aria-label={name}
+                onClick={() => promote(kind)}
+                dangerouslySetInnerHTML={{ __html: svgs[pendingPromo.code[0] + kind.toUpperCase()] }}
+              />
+            ))}
           </div>
         </div>
       )}

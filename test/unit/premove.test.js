@@ -47,6 +47,11 @@ describe("premoves", () => {
     ], "w");
     expect(castled).toEqual({ e8: "bK", g1: "wK", f1: "wR", a8: "wQ" });
   });
+
+  it("moves an underpromoted pawn on as the piece you chose", () => {
+    const queue = [{ from: "a7", to: "a8", promotion: "n" }];
+    expect(dests("4k3/P7/8/8/8/8/8/4K3 b - - 0 1", "w", "a8", queue)).toEqual(["b6", "c7"]);
+  });
 });
 
 describe("mateSettled", () => {

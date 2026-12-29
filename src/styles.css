@@ -42,6 +42,20 @@
   --fs-md: 16px;
   --fs-lg: 20px;
   --fs-xl: 28px;
+  /* Button and menu tiers: main = strongest accent, secondary = accent tint,
+     minor = grey. These follow the accent chosen in Settings; the -hi colours
+     keep accent text readable on the tinted fills. */
+  --tier1: var(--accent-tint);
+  --tier2: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--surface);
+  --accent-hi: var(--accent);
+  --danger-hi: var(--danger-soft);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  :root {
+    --tier1: color-mix(in srgb, var(--accent) 28%, var(--surface));
+    --accent-hi: color-mix(in srgb, var(--accent) 58%, var(--text));
+    --danger-hi: color-mix(in srgb, var(--danger-soft) 70%, var(--text));
+  }
 }
 
 .gamepage {
@@ -1928,6 +1942,11 @@ button.lessonrow {
   color: var(--accent);
   cursor: pointer;
 }
+.plate-chip.danger {
+  color: var(--danger-hi);
+  background: rgba(224, 40, 40, 0.1);
+  border-color: rgba(224, 40, 40, 0.35);
+}
 .plate-say {
   margin: 0 0 6px 44px;
   min-height: 34px;
@@ -2152,8 +2171,8 @@ button.lessonrow {
   gap: 14px;
   align-items: center;
   padding: 12px;
-  border-color: var(--accent-line);
-  background: var(--accent-tint);
+  border-color: var(--accent);
+  background: var(--tier1);
   text-align: left;
   width: 100%;
   font: inherit;
@@ -2171,7 +2190,7 @@ button.lessonrow {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 35%, var(--text));
 }
 .hero-h {
   font-family: var(--display);
@@ -2181,7 +2200,7 @@ button.lessonrow {
   margin-top: 2px;
 }
 .hero-s {
-  color: var(--muted);
+  color: color-mix(in srgb, var(--text) 75%, var(--muted));
   font-size: 13px;
   margin-top: 2px;
 }
@@ -2243,6 +2262,11 @@ button.lessonrow {
   cursor: pointer;
   min-width: 0;
 }
+.hometile,
+.lessonrow.feature {
+  background: var(--tier2);
+  border-color: var(--accent-line);
+}
 .ht-row {
   display: flex;
   align-items: center;
@@ -2251,7 +2275,7 @@ button.lessonrow {
 .ht-row svg {
   width: 20px;
   height: 20px;
-  color: var(--accent);
+  color: var(--accent-hi);
 }
 .ht-num {
   font-family: var(--display);
@@ -2843,13 +2867,17 @@ button.cal-day:hover {
     0 2px 4px rgba(0, 0, 0, 0.25);
 }
 .bigbtn.secondary {
+  /* solid, so it can't be taken for one of the tinted tiles */
+  background: var(--accent-edge);
+  color: var(--text);
+  border-color: transparent;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 4px 0 #1e1b17,
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 0 color-mix(in srgb, var(--accent-edge) 55%, black),
     0 6px 12px rgba(0, 0, 0, 0.25);
 }
 .bigbtn.secondary:active:not(:disabled) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 #1e1b17;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 color-mix(in srgb, var(--accent-edge) 55%, black);
 }
 .bigbtn.danger {
   box-shadow:
@@ -3198,5 +3226,220 @@ button.cal-day:hover {
   }
   .gamepage .movelist {
     max-height: 38vh;
+  }
+}
+
+/* ---- Colour and life (audit 07 in docs/chess-replica) ----
+   Each area keeps one colour everywhere: gold = daily, coral = puzzles,
+   blue = learning, plum = playing, green = your own games. In the bot picker
+   and the training sets the same colours run from easy to hard. */
+.hue-gold { --hue: #e8b04a; }
+.hue-coral { --hue: #e58a5f; }
+.hue-blue { --hue: #74aee3; }
+.hue-plum { --hue: #ab93e3; }
+.hue-green { --hue: #80bd88; }
+.hue-red { --hue: #e2707c; }
+.hue-none { --hue: var(--muted); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.untyped {
+  visibility: hidden;
+}
+
+/* The bot speaks: a bubble with a tail pointing at its avatar. */
+.plate-ava.bot {
+  width: 42px;
+  height: 42px;
+  font-size: 25px;
+  border-radius: 12px;
+}
+.plate-say {
+  position: relative;
+  margin-left: 14px;
+  background: #f4f0e9;
+  border-color: transparent;
+  color: #2a2622;
+  font-weight: 500;
+}
+.plate-say:not(.empty)::before,
+.hero-say p::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.plate-say:not(.empty)::before {
+  left: 8px;
+  top: -4px;
+}
+.hero-say {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hero-ava {
+  font-size: 34px;
+  line-height: 1;
+}
+.hero-say p {
+  position: relative;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f4f0e9;
+  color: #2a2622;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.hero-say p::before {
+  left: -4px;
+  top: calc(50% - 6px);
+}
+
+/* Area colours */
+.homerow svg:not(.chev),
+.lessonrow.feature .lr-title svg {
+  color: var(--hue);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+  .hometile,
+  .lessonrow.feature {
+    background: color-mix(in srgb, var(--hue) 17%, var(--surface));
+    border-color: color-mix(in srgb, var(--hue) 45%, var(--surface));
+  }
+  .ht-lbl + .ht-sub,
+  .lessonrow.feature .lr-sum {
+    color: color-mix(in srgb, var(--text) 55%, var(--muted));
+  }
+  .lessonrow.level {
+    border-left: 4px solid var(--hue);
+  }
+  .lessonrow.level .lr-title {
+    color: color-mix(in srgb, var(--hue) 70%, var(--text));
+  }
+  .lessonrow.level .lessonfill {
+    background: var(--hue);
+  }
+  .levelblock[class*="hue-"] .levelhead {
+    color: color-mix(in srgb, var(--hue) 80%, var(--text));
+  }
+  .levelblock[class*="hue-"] .bm-avatar {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--hue) 26%, var(--surface));
+  }
+  /* a chessboard fading into the page behind the Home title */
+  .homepage {
+    position: relative;
+    isolation: isolate;
+  }
+  .homepage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 240px;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--accent) 13%, transparent) 0 25%, transparent 0 50%) 0 0 / 64px 64px;
+    -webkit-mask-image: radial-gradient(45% 100% at 55% 0, black, transparent);
+    mask-image: radial-gradient(45% 100% at 55% 0, black, transparent);
+  }
+}
+.ht-row svg {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--hue);
+  color: #1d1712;
+}
+
+/* How a bot game ends */
+.endcard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+.end-ava {
+  font-size: 44px;
+  line-height: 1;
+}
+.end-h {
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.end-s {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.gameend.won .end-h {
+  color: var(--gold);
+}
+.gameend.lost .end-h {
+  color: var(--danger-hi);
+}
+
+/* Motion: short, once, and only when something happened */
+@media (prefers-reduced-motion: no-preference) {
+  .plate-ava.talking {
+    animation: hop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .plate-say:not(.empty) {
+    animation: bubblein 0.2s ease-out;
+  }
+  .gameend.won .end-h,
+  .gameend.lost .end-h,
+  .gameend.drawn .end-h,
+  .okmsg,
+  .ratingline {
+    animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  /* the bot takes a loss badly and a win well */
+  .gameend.won .end-ava {
+    animation: droop 0.7s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    transform-origin: 50% 90%;
+  }
+  .gameend.lost .end-ava {
+    animation: hop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 3;
+  }
+  .homemain > * {
+    animation: bubblein 0.22s ease-out;
+  }
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-7px) rotate(-6deg);
+  }
+}
+@keyframes droop {
+  30% {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(24deg) translateY(4px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
   }
 }

@@ -6,7 +6,7 @@ const tone = audio.tone;
 // Recorded sounds (public/sounds, CC0 from Kenney: see the LICENSE files
 // there). They're decoded into the shared AudioContext once it exists; until
 // then, or if a file fails, the synthesized tone below plays instead.
-const SAMPLES = ["move", "move2", "capture", "check", "promote", "win", "wrong", "chat"];
+const SAMPLES = ["move", "move2", "capture", "check", "win", "wrong", "chat"];
 const buffers = {};
 let loading = null;
 
@@ -27,7 +27,7 @@ function loadSamples(ctx) {
 }
 
 /** Play a recorded sound; false if it isn't ready, so the caller can fall back. */
-function sample(name, { when = 0, gain = 1 } = {}) {
+function sample(name, { when = 0, gain = 1, rate = 1 } = {}) {
   const ctx = audio.ensure();
   if (!ctx) return false;
   loadSamples(ctx);
@@ -37,6 +37,7 @@ function sample(name, { when = 0, gain = 1 } = {}) {
     const src = ctx.createBufferSource();
     const g = ctx.createGain();
     src.buffer = buf;
+    src.playbackRate.value = rate;
     g.gain.value = gain;
     src.connect(g).connect(ctx.destination);
     src.start(ctx.currentTime + when);
@@ -62,8 +63,8 @@ const synth = {
     tone(400, 0.07, { type: "triangle", gain: 0.12, attack: 0.008, when: 0.09 });
   },
   promote: () => {
-    tone(520, 0.07, { type: "triangle", gain: 0.12, attack: 0.008 });
-    tone(780, 0.1, { gain: 0.1, attack: 0.008, when: 0.07 });
+    tone(420, 0.06, { type: "triangle", gain: 0.12, attack: 0.008 });
+    tone(630, 0.07, { type: "triangle", gain: 0.12, attack: 0.008, when: 0.09 });
   },
   chat: () => tone(760, 0.05, { gain: 0.06, attack: 0.008 }),
   gameEnd: audio.success,
@@ -76,7 +77,8 @@ export const sounds = {
   // two pieces land: king, then rook
   castle: () => (sample("move") && sample("move2", { when: 0.11 })) || synth.castle(),
   check: () => (sample("move") && sample("check", { when: 0.04, gain: 0.9 })) || synth.check(),
-  promote: () => (sample("move") && sample("promote", { when: 0.05, gain: 0.9 })) || synth.promote(),
+  // the pawn lands, then the new piece: a second, higher knock
+  promote: () => (sample("move") && sample("move2", { when: 0.09, gain: 0.9, rate: 1.5 })) || synth.promote(),
   chat: () => sample("chat", { gain: 0.8 }) || synth.chat(),
   gameEnd: () => sample("win") || synth.gameEnd(),
   lose: () => sample("wrong") || synth.lose(),
@@ -99,6 +101,11 @@ if (typeof document !== "undefined") {
 
 export function play(store, name) {
   if (store.settings.sounds) sounds[name]?.();
+}
+
+/** The blip when a bot says something: off unless asked for in Settings. */
+export function playChat(store) {
+  if (store.settings.chatSound) play(store, "chat");
 }
 
 export function buzz(store, pattern = 15) {
