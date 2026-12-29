@@ -18,7 +18,9 @@ import { inProgress } from "./clock.js";
 // Home (plan item 10): one hero card with a real position, four tiles for
 // what you do every day, then everything else as a list.
 export default function Home({ store, setStore, nav }) {
-  const cur = store.current;
+  // A finished bot game stays in `current` until the next one starts, but it's
+  // already in the archive: there's nothing to resume.
+  const cur = store.current?.mode === "bot" && store.current.status === "over" ? null : store.current;
   const last = useMemo(() => (cur ? null : lastBotGame(store.games)), [cur, store.games]);
   const rating = getRating(store);
   const due = useMemo(() => dueItems(store).length, [store]);

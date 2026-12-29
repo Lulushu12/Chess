@@ -182,7 +182,9 @@ test.describe("current behaviour", () => {
     await seed(page, null);
     await open(page);
     await button(page, /Play bots/).click();
-    await page.locator(".botmini").first().click(); // an 800 bot, you play White
+    await expect(page.getByRole("radio", { name: "Random", exact: true })).toHaveAttribute("aria-checked", "true"); // the default
+    await page.getByRole("radio", { name: "White", exact: true }).click();
+    await page.locator(".botmini").first().click(); // an 800 bot
     await move(page, "e2", "e4");
     // the bot answers: two plies in the move list
     await expect(page.locator(".movelist .mlmove").nth(1)).toBeVisible({ timeout: 60_000 });
@@ -353,6 +355,55 @@ test.describe("current behaviour", () => {
     expect(s.current).toMatchObject({ playerColor: "b", status: "playing", sans: [], assist: null });
     expect(s.current.startFen).toBe(MATE_IN_ONE.startFen);
     await expect(page.locator(".endnote")).toHaveCount(0);
+  });
+
+  test("after a rematch, leaving a finished game doesn't lead back to an old one", async ({ page }) => {
+    await seed(page, { current: { ...MATE_IN_ONE, personaId: "en-3100-1" } });
+    await open(page);
+    const depth = () => page.evaluate(() => window.history.state.depth);
+    await page.getByText(/Resume game/).click();
+    await move(page, "h5", "f7");
+    await button(page, /Rematch/).click();
+    // colours swapped: the bot has the mate in one now
+    await expect(page.locator(".gameend")).toHaveCount(0);
+    await expect(page.locator(".gameend")).toBeVisible();
+
+    await button(page, /^Back$/).click();
+    await expect(page.locator(".hero")).toContainText("Last game: lost");
+    await expect(page.getByText(/Resume game/)).toHaveCount(0);
+    expect(await depth()).toBe(0); // back on the first Home: the next back leaves the app
+  });
+
+  test("a reviewed game isn't behind the next one", async ({ page }) => {
+    await seed(page, { current: MATE_IN_ONE });
+    await open(page);
+    await page.getByText(/Resume game/).click();
+    await move(page, "h5", "f7");
+    await button(page, /Review game/).click();
+    await expect(page.locator(".tb-title")).toHaveText("Game review", { timeout: 60_000 });
+    await button(page, /^Back$/).click(); // to the archive
+    await expect(page.locator(".tb-title")).not.toHaveText("Game review");
+    await button(page, /^Back$/).click();
+    await button(page, /Play again/).click();
+    await expect(page.locator(".gamepage")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("h1.apptitle")).toBeVisible();
+    expect(await page.evaluate(() => window.history.state.depth)).toBe(0);
+  });
+
+  test("leaving a game under way keeps it, and Home still comes back clean later", async ({ page }) => {
+    await seed(page, { current: { ...MATE_IN_ONE, sans: ["a3", "a6"], cps: [0, 0, 0] } });
+    await open(page);
+    await page.getByText(/Resume game/).click();
+    await button(page, /^Back$/).click();
+    await page.getByText(/Resume game/).click();
+    await move(page, "h5", "f7");
+    await expect(page.locator(".gameend")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.history.state.__backGuard)).toBeUndefined();
+    await button(page, /^Back$/).click();
+    await expect(page.locator(".hero")).toContainText("Last game: won");
+    expect(await page.evaluate(() => window.history.state.depth)).toBe(0);
+    expect((await readStore(page)).games).toHaveLength(1);
   });
 
   test("a hint makes the game assisted", async ({ page }) => {

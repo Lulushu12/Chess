@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePersistentStore } from "@shared/store.js";
 import { useHistoryNav } from "@shared/useHistoryNav.js";
+import { useHomeNav } from "./useHomeNav.js";
 import { registerSw } from "@shared/swRegister.js";
 import { useToast } from "@shared/ui.jsx";
 import { chessStore, capStore, STORAGE_KEY, newId } from "./storage.js";
@@ -62,7 +63,9 @@ export default function App() {
   const [store, setRawStore, status] = usePersistentStore(chessStore);
   // The board plays move sounds itself; keep its on/off switches current.
   setCuePrefs(store.settings);
-  const { view, nav: go } = useHistoryNav({ screen: "home" }, { persistKey: "chess:view" });
+  const history = useHistoryNav({ screen: "home" }, { persistKey: "chess:view" });
+  const { view } = history;
+  const go = useHomeNav(history);
   const toast = useToast();
   const viewRef = useRef(view);
   viewRef.current = view;

@@ -19,7 +19,7 @@ Everything runs on the device. There are no accounts and no server. Stockfish 16
 
 # 1. Home
 
-Home is the screen the app opens on. It shows what you were doing, what's waiting for you today, and a list of everything else. The **‹** back arrow on most screens returns here.
+Home is the screen the app opens on. It shows what you were doing, what's waiting for you today, and a list of everything else. The **‹** back arrow on most screens returns here. From Home, the phone's back button leaves the app; it doesn't go back through the screens you had open, unless you left a bot game or a Pass & play game under way.
 
 The app also remembers the last screen you had open, so reopening it can land you there instead of on Home.
 
@@ -35,7 +35,7 @@ Which card you see depends on your state. The app picks the first that applies:
    - Bot game: **Your move** or **Their move**, then **vs {bot name}**, with the bot's rating, your help level and the move number.
    - Pass & play game: **Pass & play**, then **White to move** or **Black to move**.
    - **Resume game** takes you back to it.
-2. **No game in progress, but you've played a bot before.** The card shows **Last game: won/lost/drawn** and **Play again vs {bot name}**, with that bot's rating, your record against it (wins-draws-losses), and your help level.
+2. **No game in progress, but you've played a bot before.** A finished bot game counts as over as soon as you leave it. The card shows **Last game: won/lost/drawn** and **Play again vs {bot name}**, with that bot's rating, your record against it (wins-draws-losses), and your help level.
    - **Play again** starts a new game at once against the same bot, with the same colour as last time and your saved help level.
 3. **First run.** **Welcome / Play your first game**, with the line "Pick a bot from 800 up; help is on until you turn it off." Tapping it opens the bot picker.
 
@@ -103,7 +103,7 @@ The three settings (**Bots speak**, **You play**, **Help**) are pinned under the
 ### Step by step
 
 1. **Bots speak:** choose **Română** or **English**. The default is Română. This switches which 75 bots you see and the language they chat in. The coach always speaks English.
-2. **You play:** choose **White**, **Black** or **Random**. White is the default. **Random** is decided when the game starts.
+2. **You play:** choose **White**, **Black** or **Random**. Random is the default, decided when the game starts. From a set position (an analysis, a lesson, the editor), the default is the side to move.
 3. **Help:** choose **On my own**, **Some help** or **Full help**. The default is whatever you used last, or **Some help** the first time. You can change it during the game.
 4. **Pick a bot.** Bots are grouped by rating (800 to 3200). Each shows its emoji and name (no two bots in the same language share an emoji), your record against it, and **✓ N clean** if you've beaten it without help. **Recent opponents** at the top lists the last three you played. The list opens scrolled to your last opponent's level.
 5. **Tapping a bot starts the game immediately.** There's no confirm step.

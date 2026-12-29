@@ -170,7 +170,10 @@ app’s own storage until you back it up (chapter 15).</p>
 <h1 id="1-home">1. Home</h1>
 <p>Home is the screen the app opens on. It shows what you were doing,
 what’s waiting for you today, and a list of everything else. The
-<strong>‹</strong> back arrow on most screens returns here.</p>
+<strong>‹</strong> back arrow on most screens returns here. From Home,
+the phone’s back button leaves the app; it doesn’t go back through the
+screens you had open, unless you left a bot game or a Pass &amp; play
+game under way.</p>
 <p>The app also remembers the last screen you had open, so reopening it
 can land you there instead of on Home.</p>
 <h2 id="the-home-screen-sample">The Home screen (sample)</h2>
@@ -193,10 +196,10 @@ level and the move number.</li>
 <li><strong>Resume game</strong> takes you back to it.</li>
 </ul></li>
 <li><strong>No game in progress, but you’ve played a bot
-before.</strong> The card shows <strong>Last game:
-won/lost/drawn</strong> and <strong>Play again vs {bot name}</strong>,
-with that bot’s rating, your record against it (wins-draws-losses), and
-your help level.
+before.</strong> A finished bot game counts as over as soon as you leave
+it. The card shows <strong>Last game: won/lost/drawn</strong> and
+<strong>Play again vs {bot name}</strong>, with that bot’s rating, your
+record against it (wins-draws-losses), and your help level.
 <ul>
 <li><strong>Play again</strong> starts a new game at once against the
 same bot, with the same colour as last time and your saved help
@@ -215,7 +218,7 @@ you turn it off.” Tapping it opens the bot picker.</li>
 <col style="width: 25%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Tile</th>
 <th>Big number</th>
 <th>Line underneath</th>
@@ -223,7 +226,7 @@ you turn it off.” Tapping it opens the bot picker.</li>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Daily puzzle</strong></td>
 <td>your streak in days</td>
 <td><strong>New today · 5 hearts</strong>, <strong>N hearts
@@ -231,7 +234,7 @@ left</strong>, <strong>Solved today ✓</strong> or <strong>Out of hearts
 today</strong></td>
 <td>today’s daily puzzle</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Due for review</strong></td>
 <td>puzzles due today</td>
 <td><strong>puzzles you missed</strong></td>
@@ -331,8 +334,9 @@ scrolls away.</p>
 bots you see and the language they chat in. The coach always speaks
 English.</li>
 <li><strong>You play:</strong> choose <strong>White</strong>,
-<strong>Black</strong> or <strong>Random</strong>. White is the default.
-<strong>Random</strong> is decided when the game starts.</li>
+<strong>Black</strong> or <strong>Random</strong>. Random is the
+default, decided when the game starts. From a set position (an analysis,
+a lesson, the editor), the default is the side to move.</li>
 <li><strong>Help:</strong> choose <strong>On my own</strong>,
 <strong>Some help</strong> or <strong>Full help</strong>. The default is
 whatever you used last, or <strong>Some help</strong> the first time.
@@ -360,7 +364,7 @@ move.</li>
 <h3 id="help-levels">Help levels</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th></th>
 <th>Eval bar</th>
 <th>Threat arrows</th>
@@ -370,7 +374,7 @@ move.</li>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>On my own</strong></td>
 <td>off</td>
 <td>off</td>
@@ -378,7 +382,7 @@ move.</li>
 <td>off</td>
 <td>off</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Some help</strong></td>
 <td>on</td>
 <td>on</td>
@@ -386,7 +390,7 @@ move.</li>
 <td>off</td>
 <td>off</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Full help</strong></td>
 <td>on</td>
 <td>on</td>
@@ -511,29 +515,29 @@ with the names from your last saved Pass &amp; play game. <strong>⇅ Swap
 colours</strong> swaps the two names.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Option</th>
 <th>Choices</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Flip board each move</strong></td>
 <td>on / off</td>
 <td>on</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Use clock</strong></td>
 <td>on / off</td>
 <td>off</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Minutes per side</strong> (clock on)</td>
 <td>3, 5, 10, 15</td>
 <td>10</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Increment (s)</strong> (clock on)</td>
 <td>0, 2, 5, 10</td>
 <td>0</td>
@@ -696,58 +700,58 @@ of 100. A move gets the first grade in this list that fits.</p>
 <col style="width: 50%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Grade</th>
 <th>When</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Book</strong> 📖</td>
 <td>A known opening move in the first 20 half-moves that doesn’t drop 5
 or more. Book ends at the first move by either side that drops 10 or
 more. Never used for games from a custom position.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Forced</strong> □</td>
 <td>The only legal move.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Brilliant</strong> !!</td>
 <td>The best move, clearly better than any other, and a real sacrifice
 the opponent can actually take.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Great</strong> !</td>
 <td>The best move, not a recapture, where the second-best move would
 have been 10 or more worse.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Best</strong> ★</td>
 <td>The engine’s top move.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Miss</strong> ✗</td>
 <td>Your opponent just blundered and you let them off, dropping 10 or
 more.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Excellent</strong></td>
 <td>Drop under 2.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Good</strong></td>
 <td>Drop 2 to 5.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Inaccuracy</strong> ?!</td>
 <td>Drop 5 to 10.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Mistake</strong> ?</td>
 <td>Drop 10 to 20.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Blunder</strong> ??</td>
 <td>Drop 20 or more.</td>
 </tr>
@@ -1531,22 +1535,22 @@ coordinates</h3>
 <col style="width: 50%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Setting</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Light squares</strong>, <strong>Dark squares</strong></td>
 <td>Your own square colours, on top of the theme’s texture.
 <strong>Default</strong> goes back to the theme’s colours.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Coordinate color</strong></td>
 <td>Colour of the a–h and 1–8 labels.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Coordinate font</strong></td>
 <td><strong>Default</strong>, <strong>Serif</strong>,
 <strong>Mono</strong> or <strong>Narrow</strong>.</td>
@@ -1714,30 +1718,30 @@ is <strong>None</strong>, <strong>Seconds</strong> (1 to 120).</li>
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Bonus</th>
 <th>Shown as</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>None</strong></td>
 <td>5+0</td>
 <td>No time added.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Increment</strong></td>
 <td>5+3</td>
 <td>The seconds are added after every move.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Bronstein</strong></td>
 <td>5 B3</td>
 <td>After each move you get back the time you used, up to the seconds
 set. Your time never goes up.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Delay</strong></td>
 <td>5 d3</td>
 <td>Each turn, your time only starts counting down once the seconds have
@@ -1757,25 +1761,25 @@ saved as soon as you change them:</p>
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Setting</th>
 <th>Choices</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Sounds</strong> (tap clicks, low-time beeps, flag
 alarm)</td>
 <td>on / off</td>
 <td>on</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Vibration</strong></td>
 <td>on / off</td>
 <td>on</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Show tenths of a second below</strong></td>
 <td><strong>Never</strong>, <strong>10s</strong>, <strong>20s</strong>,
 <strong>30s</strong>, <strong>60s</strong></td>
@@ -1824,27 +1828,27 @@ side.</p>
 <col style="width: 50%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Button</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Home</strong> (house)</td>
 <td>Back to Home.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Reset</strong> (circular arrow)</td>
 <td>Puts both sides back to full time. Asks <strong>Reset the
 clock?</strong> first if the clock is in progress.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Pause</strong> / <strong>Resume</strong></td>
 <td>Stops and restarts the running side. A paused clock reads
 <strong>Paused</strong> on both faces.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Time control and settings</strong> (sliders)</td>
 <td>Opens the setup screen. Starting from there replaces the clock.</td>
 </tr>
@@ -1895,44 +1899,44 @@ None of them have been fixed.</p>
 <col style="width: 50%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Chapter</th>
 <th>Issue</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>2</td>
 <td>The 3000, 3100 and 3200 bots play identically (full Stockfish, 0.9 s
 a move). Confirmed in <code>bot.js</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>2</td>
 <td>The picker’s “Starting a new game abandons the current one” warning
 doesn’t show when the game in progress is a Pass &amp; play game, though
 it still gets replaced.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>3</td>
 <td>The Pass &amp; play clock keeps running when you leave the app.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>4</td>
 <td><strong>Play it out vs a bot</strong> on a non-bot game always uses
 Mimi (800). <code>ReviewScreen.jsx</code> takes the middle of the bot
 list, which is where the English cast starts. Confirmed.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>11</td>
 <td>Castling rights stay set after the king or rook leaves its
 square.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>13</td>
 <td>The <strong>played anyway</strong> tile is this week only but isn’t
 labelled that way.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>15</td>
 <td>The box backup’s address check accepts <code>http://</code>, but the
 Android app probably blocks plain-HTTP traffic. Untested.</td>
